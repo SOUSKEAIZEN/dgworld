@@ -1,0 +1,562 @@
+{
+  "generatedAt": "2026-12-31T12:32:00.988Z",
+  "discoveredFolderCount": 64,
+  "discoveredFolders": [
+    "365 account",
+    "hb 2016 Mac book",
+    "HB 2019",
+    "hb 2019 Mac book",
+    "HB 2021",
+    "hb 2021 Mac book",
+    "HB 2024",
+    "hb 2024 pc windows & mac",
+    "hs 2019 pc windows",
+    "HS 20219",
+    "pp  2019 online digital",
+    "pp 16 email bind digital",
+    "pp 2016 DVD",
+    "pp 2016 offline digital",
+    "pp 2016 online digital",
+    "pp 2019 DVD",
+    "pp 2019 email bind digital",
+    "pp 2019 FPP",
+    "pp 2019 offline digital",
+    "pp 2021 DVD",
+    "pp 2021 email bind digital",
+    "pp 2021 FPP",
+    "pp 2021 offline digital",
+    "pp 2021 online digital",
+    "pp 2024 DVD",
+    "pp 2024 FPP",
+    "pp 24 offline digital",
+    "visio & project 2021",
+    "win 10 HOME",
+    "win 10 home  STICKER",
+    "win 10 home digital",
+    "win 10 home FPP",
+    "win 10 iot lisc 2019",
+    "win 10 iot lisc 2021",
+    "win 10 pro FPP",
+    "win 10 pro oem",
+    "win 10 pro oem digital",
+    "win 10 pro oem Sticker",
+    "win 10 retail digital",
+    "win 11 home digital",
+    "win 11 home FPP",
+    "win 11 HOME oem",
+    "win 11 home sticker",
+    "win 11 iot lisc 2024",
+    "win 11 pro fpp",
+    "win 11 pro oem",
+    "win 11 pro oem digital",
+    "win 11 pro oem sticker",
+    "win 11 retail digital",
+    "win server 2016 dat digital",
+    "win server 2016 std digital",
+    "win server 2019 dat Digital",
+    "win server 2019 std Digital",
+    "win server dat 2019",
+    "win server dat 2019 digital",
+    "win server dat 2022",
+    "win server dat 2022 digital",
+    "win server dat 2025",
+    "win server dat 2025 digital",
+    "win server std 2022 digital",
+    "win server std 2025",
+    "win server std 2025 digital",
+    "win sever std 2019",
+    "win sever std 2022"
+  ],
+  "totalSourceImages": 235,
+  "importedImages": 214,
+  "excludedSensitiveCount": 21,
+  "excludedSensitiveImages": [
+    {
+      "source": "pp 2021 FPP/Untitled design(1).jpg",
+      "reason": "Exposes an unscratched Office Professional Plus 2021 product key on the inner card."
+    },
+    {
+      "source": "win 10 home  STICKER/Untitled design.jpg",
+      "reason": "COA sticker sheet exposing partial serial/key labels and depicting Windows 11 Pro instead of Windows 10 Home."
+    },
+    {
+      "source": "win 10 home  STICKER/Untitled design(1).jpg",
+      "reason": "COA sticker sheet exposing partial product key labels."
+    },
+    {
+      "source": "win 10 home  STICKER/Untitled design(2).jpg",
+      "reason": "COA sticker strip exposing partial product key labels."
+    },
+    {
+      "source": "win 10 home  STICKER/Untitled design(3).jpg",
+      "reason": "Close-up COA stickers exposing partial product key characters."
+    },
+    {
+      "source": "win 10 iot lisc 2019/Untitled design(4).jpg",
+      "reason": "Close-up of OEM COA card exposing partial product key characters."
+    },
+    {
+      "source": "win 10 iot lisc 2021/Untitled design.jpg",
+      "reason": "Close-up of OEM COA card exposing partial product key characters."
+    },
+    {
+      "source": "win 10 pro oem Sticker/Untitled design.jpg",
+      "reason": "Close-up COA stickers exposing partial product key characters."
+    },
+    {
+      "source": "win 10 pro oem Sticker/Untitled design(1).jpg",
+      "reason": "COA sticker rolls exposing partial product key characters."
+    },
+    {
+      "source": "win 10 pro oem Sticker/Untitled design(2).jpg",
+      "reason": "COA sticker sheets exposing partial product key characters."
+    },
+    {
+      "source": "win 10 pro oem Sticker/Untitled design(3).jpg",
+      "reason": "COA sticker sheets exposing partial product key characters."
+    },
+    {
+      "source": "win 11 home sticker/Untitled design.jpg",
+      "reason": "Close-up Windows 11 Home COA stickers exposing partial product key characters."
+    },
+    {
+      "source": "win 11 home sticker/Untitled design(1).jpg",
+      "reason": "Windows 11 Home COA sticker strip exposing partial product key characters."
+    },
+    {
+      "source": "win 11 home sticker/Untitled design(2).jpg",
+      "reason": "Windows 11 Home COA sticker strip exposing partial product key characters."
+    },
+    {
+      "source": "win 11 home sticker/Untitled design(3).jpg",
+      "reason": "Close-up Windows 11 Home COA stickers exposing partial product key characters."
+    },
+    {
+      "source": "win 11 iot lisc 2024/Untitled design(2).jpg",
+      "reason": "Close-up of OEM COA card exposing partial product key characters."
+    },
+    {
+      "source": "win 11 pro oem sticker/Untitled design.jpg",
+      "reason": "Windows 11 Pro COA sticker roll exposing partial product key characters."
+    },
+    {
+      "source": "win 11 pro oem sticker/Untitled design(1).jpg",
+      "reason": "Windows 11 Pro COA sticker rolls exposing partial product key characters."
+    },
+    {
+      "source": "win 11 pro oem sticker/Untitled design(2).jpg",
+      "reason": "Close-up Windows 11 Pro COA stickers exposing partial product key characters."
+    },
+    {
+      "source": "win 11 pro oem sticker/Untitled design(3).jpg",
+      "reason": "Close-up Windows 11 Pro COA stickers exposing partial product key characters."
+    },
+    {
+      "source": "win 11 pro oem sticker/Untitled design(4).jpg",
+      "reason": "Windows 11 Pro COA sticker sheets exposing partial product key characters."
+    }
+  ],
+  "duplicateFiles": [
+    {
+      "hash": "69ada5cc8146",
+      "files": [
+        "pp 2016 offline digital/ChatGPT-Image-Oct-13-2025-10_17_51-PM.webp",
+        "pp 2016 online digital/ChatGPT-Image-Oct-13-2025-10_17_51-PM.webp"
+      ]
+    },
+    {
+      "hash": "0029fd7eca77",
+      "files": [
+        "pp 2021 offline digital/Untitled design(1).jpg",
+        "pp 2021 online digital/Untitled design(1).jpg"
+      ]
+    },
+    {
+      "hash": "06c6bea40272",
+      "files": [
+        "pp 2021 offline digital/Untitled design.jpg",
+        "pp 2021 online digital/Untitled design.jpg"
+      ]
+    }
+  ],
+  "unsupportedFiles": [],
+  "unmappedFolders": [],
+  "missingProductInformation": [
+    "Confirmed commercial INR pricing has not been supplied (explicit demo pricing mode is configurable).",
+    "Verified customer support phone, email, and business policy sign-off are pending store owner input.",
+    "Redacted OEM COA sticker product imagery is needed for the 4 Sticker variants.",
+    "Verified activation guides and hardware specification sheets per SKU are pending owner review."
+  ],
+  "foldersRequiringManualReview": [
+    {
+      "folder": "HS 20219",
+      "reason": "Folder name contains typo '20219'; packaging artwork confirms Microsoft Office Home & Student 2019."
+    },
+    {
+      "folder": "win sever std 2019",
+      "reason": "Folder name contains typo 'sever'; packaging artwork confirms Windows Server 2019 Standard."
+    },
+    {
+      "folder": "win sever std 2022",
+      "reason": "Folder name contains typo 'sever'; packaging artwork confirms Windows Server 2022 Standard."
+    },
+    {
+      "folder": "win server 2019 dat Digital / win server dat 2019 digital",
+      "reason": "Duplicate folders representing Windows Server 2019 Datacenter Digital; merged into one SKU gallery."
+    },
+    {
+      "folder": "pp 2016 online digital",
+      "reason": "Source filename 'Microsoft-Windows-10-Pro-digital-license-key-keyslo.co_.uk-4-2.webp' does not match folder name, though image artwork shows Office 2016 Professional Plus."
+    },
+    {
+      "folder": "pp 2021 DVD",
+      "reason": "Secondary images Untitled design(3), (5), and Untitled design show 2024 packaging inside the 2021 DVD folder; kept 2021 DVD artwork as primary."
+    },
+    {
+      "folder": "visio & project 2021",
+      "reason": "Folder groups Visio Professional 2021 and Project Professional 2021 together in bundled artwork."
+    },
+    {
+      "folder": "win server 2016 dat digital",
+      "reason": "Artwork includes small 'TEAMNET' corner watermark."
+    },
+    {
+      "folder": "win 10 home  STICKER / win 10 pro oem Sticker / win 11 home sticker / win 11 pro oem sticker",
+      "reason": "All 17 sticker images expose partial COA product key characters (and win 10 home STICKER/Untitled design.jpg shows Windows 11 Pro); excluded from public assets pending redacted photos."
+    }
+  ],
+  "variantImages": {
+    "microsoft-365-account": [
+      "/images/products/microsoft-365-account/microsoft-365-account-01.webp"
+    ],
+    "office-home-business-2016-mac-digital": [
+      "/images/products/office-home-business-2016-mac-digital/office-home-business-2016-mac-digital-01.webp"
+    ],
+    "office-home-business-2019-fpp": [
+      "/images/products/office-home-business-2019-fpp/office-home-business-2019-fpp-01.webp",
+      "/images/products/office-home-business-2019-fpp/office-home-business-2019-fpp-02.webp",
+      "/images/products/office-home-business-2019-fpp/office-home-business-2019-fpp-03.webp",
+      "/images/products/office-home-business-2019-fpp/office-home-business-2019-fpp-04.webp",
+      "/images/products/office-home-business-2019-fpp/office-home-business-2019-fpp-05.webp",
+      "/images/products/office-home-business-2019-fpp/office-home-business-2019-fpp-06.webp",
+      "/images/products/office-home-business-2019-fpp/office-home-business-2019-fpp-07.webp"
+    ],
+    "office-home-business-2019-mac-digital": [
+      "/images/products/office-home-business-2019-mac-digital/office-home-business-2019-mac-digital-01.webp"
+    ],
+    "office-home-business-2021-fpp": [
+      "/images/products/office-home-business-2021-fpp/office-home-business-2021-fpp-01.webp",
+      "/images/products/office-home-business-2021-fpp/office-home-business-2021-fpp-02.webp",
+      "/images/products/office-home-business-2021-fpp/office-home-business-2021-fpp-03.webp",
+      "/images/products/office-home-business-2021-fpp/office-home-business-2021-fpp-04.webp",
+      "/images/products/office-home-business-2021-fpp/office-home-business-2021-fpp-05.webp",
+      "/images/products/office-home-business-2021-fpp/office-home-business-2021-fpp-06.webp"
+    ],
+    "office-home-business-2021-mac-digital": [
+      "/images/products/office-home-business-2021-mac-digital/office-home-business-2021-mac-digital-01.webp"
+    ],
+    "office-home-business-2024-digital": [
+      "/images/products/office-home-business-2024-digital/office-home-business-2024-digital-01.webp"
+    ],
+    "office-home-business-2024-fpp": [
+      "/images/products/office-home-business-2024-fpp/office-home-business-2024-fpp-01.webp",
+      "/images/products/office-home-business-2024-fpp/office-home-business-2024-fpp-02.webp",
+      "/images/products/office-home-business-2024-fpp/office-home-business-2024-fpp-03.webp",
+      "/images/products/office-home-business-2024-fpp/office-home-business-2024-fpp-04.webp",
+      "/images/products/office-home-business-2024-fpp/office-home-business-2024-fpp-05.webp",
+      "/images/products/office-home-business-2024-fpp/office-home-business-2024-fpp-06.webp",
+      "/images/products/office-home-business-2024-fpp/office-home-business-2024-fpp-07.webp",
+      "/images/products/office-home-business-2024-fpp/office-home-business-2024-fpp-08.webp"
+    ],
+    "office-home-student-2019-digital": [
+      "/images/products/office-home-student-2019-digital/office-home-student-2019-digital-01.webp"
+    ],
+    "office-home-student-2019-fpp": [
+      "/images/products/office-home-student-2019-fpp/office-home-student-2019-fpp-01.webp"
+    ],
+    "office-pro-plus-2016-dvd": [
+      "/images/products/office-pro-plus-2016-dvd/office-pro-plus-2016-dvd-01.webp",
+      "/images/products/office-pro-plus-2016-dvd/office-pro-plus-2016-dvd-02.webp",
+      "/images/products/office-pro-plus-2016-dvd/office-pro-plus-2016-dvd-03.webp",
+      "/images/products/office-pro-plus-2016-dvd/office-pro-plus-2016-dvd-04.webp",
+      "/images/products/office-pro-plus-2016-dvd/office-pro-plus-2016-dvd-05.webp",
+      "/images/products/office-pro-plus-2016-dvd/office-pro-plus-2016-dvd-06.webp"
+    ],
+    "office-pro-plus-2016-email-bind-digital": [
+      "/images/products/office-pro-plus-2016-email-bind-digital/office-pro-plus-2016-email-bind-digital-01.webp",
+      "/images/products/office-pro-plus-2016-email-bind-digital/office-pro-plus-2016-email-bind-digital-02.webp"
+    ],
+    "office-pro-plus-2016-offline-digital": [
+      "/images/products/office-pro-plus-2016-offline-digital/office-pro-plus-2016-offline-digital-01.webp",
+      "/images/products/office-pro-plus-2016-offline-digital/office-pro-plus-2016-offline-digital-02.webp"
+    ],
+    "office-pro-plus-2016-online-digital": [
+      "/images/products/office-pro-plus-2016-online-digital/office-pro-plus-2016-online-digital-01.webp",
+      "/images/products/office-pro-plus-2016-online-digital/office-pro-plus-2016-online-digital-02.webp"
+    ],
+    "office-pro-plus-2019-dvd": [
+      "/images/products/office-pro-plus-2019-dvd/office-pro-plus-2019-dvd-01.webp",
+      "/images/products/office-pro-plus-2019-dvd/office-pro-plus-2019-dvd-02.webp",
+      "/images/products/office-pro-plus-2019-dvd/office-pro-plus-2019-dvd-03.webp",
+      "/images/products/office-pro-plus-2019-dvd/office-pro-plus-2019-dvd-04.webp",
+      "/images/products/office-pro-plus-2019-dvd/office-pro-plus-2019-dvd-05.webp",
+      "/images/products/office-pro-plus-2019-dvd/office-pro-plus-2019-dvd-06.webp"
+    ],
+    "office-pro-plus-2019-email-bind-digital": [
+      "/images/products/office-pro-plus-2019-email-bind-digital/office-pro-plus-2019-email-bind-digital-01.webp",
+      "/images/products/office-pro-plus-2019-email-bind-digital/office-pro-plus-2019-email-bind-digital-02.webp"
+    ],
+    "office-pro-plus-2019-fpp": [
+      "/images/products/office-pro-plus-2019-fpp/office-pro-plus-2019-fpp-01.webp",
+      "/images/products/office-pro-plus-2019-fpp/office-pro-plus-2019-fpp-02.webp",
+      "/images/products/office-pro-plus-2019-fpp/office-pro-plus-2019-fpp-03.webp",
+      "/images/products/office-pro-plus-2019-fpp/office-pro-plus-2019-fpp-04.webp",
+      "/images/products/office-pro-plus-2019-fpp/office-pro-plus-2019-fpp-05.webp",
+      "/images/products/office-pro-plus-2019-fpp/office-pro-plus-2019-fpp-06.webp",
+      "/images/products/office-pro-plus-2019-fpp/office-pro-plus-2019-fpp-07.webp"
+    ],
+    "office-pro-plus-2019-offline-digital": [
+      "/images/products/office-pro-plus-2019-offline-digital/office-pro-plus-2019-offline-digital-01.webp",
+      "/images/products/office-pro-plus-2019-offline-digital/office-pro-plus-2019-offline-digital-02.webp"
+    ],
+    "office-pro-plus-2019-online-digital": [
+      "/images/products/office-pro-plus-2019-online-digital/office-pro-plus-2019-online-digital-01.webp",
+      "/images/products/office-pro-plus-2019-online-digital/office-pro-plus-2019-online-digital-02.webp"
+    ],
+    "office-pro-plus-2021-dvd": [
+      "/images/products/office-pro-plus-2021-dvd/office-pro-plus-2021-dvd-01.webp",
+      "/images/products/office-pro-plus-2021-dvd/office-pro-plus-2021-dvd-02.webp",
+      "/images/products/office-pro-plus-2021-dvd/office-pro-plus-2021-dvd-03.webp",
+      "/images/products/office-pro-plus-2021-dvd/office-pro-plus-2021-dvd-04.webp",
+      "/images/products/office-pro-plus-2021-dvd/office-pro-plus-2021-dvd-05.webp"
+    ],
+    "office-pro-plus-2021-email-bind-digital": [
+      "/images/products/office-pro-plus-2021-email-bind-digital/office-pro-plus-2021-email-bind-digital-01.webp",
+      "/images/products/office-pro-plus-2021-email-bind-digital/office-pro-plus-2021-email-bind-digital-02.webp"
+    ],
+    "office-pro-plus-2021-fpp": [
+      "/images/products/office-pro-plus-2021-fpp/office-pro-plus-2021-fpp-01.webp",
+      "/images/products/office-pro-plus-2021-fpp/office-pro-plus-2021-fpp-02.webp",
+      "/images/products/office-pro-plus-2021-fpp/office-pro-plus-2021-fpp-03.webp",
+      "/images/products/office-pro-plus-2021-fpp/office-pro-plus-2021-fpp-04.webp",
+      "/images/products/office-pro-plus-2021-fpp/office-pro-plus-2021-fpp-05.webp",
+      "/images/products/office-pro-plus-2021-fpp/office-pro-plus-2021-fpp-06.webp"
+    ],
+    "office-pro-plus-2021-offline-digital": [
+      "/images/products/office-pro-plus-2021-offline-digital/office-pro-plus-2021-offline-digital-01.webp",
+      "/images/products/office-pro-plus-2021-offline-digital/office-pro-plus-2021-offline-digital-02.webp"
+    ],
+    "office-pro-plus-2021-online-digital": [
+      "/images/products/office-pro-plus-2021-online-digital/office-pro-plus-2021-online-digital-01.webp",
+      "/images/products/office-pro-plus-2021-online-digital/office-pro-plus-2021-online-digital-02.webp"
+    ],
+    "office-pro-plus-2024-dvd": [
+      "/images/products/office-pro-plus-2024-dvd/office-pro-plus-2024-dvd-01.webp",
+      "/images/products/office-pro-plus-2024-dvd/office-pro-plus-2024-dvd-02.webp",
+      "/images/products/office-pro-plus-2024-dvd/office-pro-plus-2024-dvd-03.webp",
+      "/images/products/office-pro-plus-2024-dvd/office-pro-plus-2024-dvd-04.webp",
+      "/images/products/office-pro-plus-2024-dvd/office-pro-plus-2024-dvd-05.webp",
+      "/images/products/office-pro-plus-2024-dvd/office-pro-plus-2024-dvd-06.webp",
+      "/images/products/office-pro-plus-2024-dvd/office-pro-plus-2024-dvd-07.webp"
+    ],
+    "office-pro-plus-2024-fpp": [
+      "/images/products/office-pro-plus-2024-fpp/office-pro-plus-2024-fpp-01.webp",
+      "/images/products/office-pro-plus-2024-fpp/office-pro-plus-2024-fpp-02.webp",
+      "/images/products/office-pro-plus-2024-fpp/office-pro-plus-2024-fpp-03.webp",
+      "/images/products/office-pro-plus-2024-fpp/office-pro-plus-2024-fpp-04.webp",
+      "/images/products/office-pro-plus-2024-fpp/office-pro-plus-2024-fpp-05.webp"
+    ],
+    "office-pro-plus-2024-offline-digital": [
+      "/images/products/office-pro-plus-2024-offline-digital/office-pro-plus-2024-offline-digital-01.webp",
+      "/images/products/office-pro-plus-2024-offline-digital/office-pro-plus-2024-offline-digital-02.webp"
+    ],
+    "visio-project-pro-2021": [
+      "/images/products/visio-project-pro-2021/visio-project-pro-2021-01.webp",
+      "/images/products/visio-project-pro-2021/visio-project-pro-2021-02.webp",
+      "/images/products/visio-project-pro-2021/visio-project-pro-2021-03.webp"
+    ],
+    "windows-10-home-digital": [
+      "/images/products/windows-10-home-digital/windows-10-home-digital-01.webp"
+    ],
+    "windows-10-home-fpp": [
+      "/images/products/windows-10-home-fpp/windows-10-home-fpp-01.webp",
+      "/images/products/windows-10-home-fpp/windows-10-home-fpp-02.webp",
+      "/images/products/windows-10-home-fpp/windows-10-home-fpp-03.webp",
+      "/images/products/windows-10-home-fpp/windows-10-home-fpp-04.webp",
+      "/images/products/windows-10-home-fpp/windows-10-home-fpp-05.webp",
+      "/images/products/windows-10-home-fpp/windows-10-home-fpp-06.webp",
+      "/images/products/windows-10-home-fpp/windows-10-home-fpp-07.webp",
+      "/images/products/windows-10-home-fpp/windows-10-home-fpp-08.webp",
+      "/images/products/windows-10-home-fpp/windows-10-home-fpp-09.webp"
+    ],
+    "windows-10-home-oem-dvd": [
+      "/images/products/windows-10-home-oem-dvd/windows-10-home-oem-dvd-01.webp",
+      "/images/products/windows-10-home-oem-dvd/windows-10-home-oem-dvd-02.webp",
+      "/images/products/windows-10-home-oem-dvd/windows-10-home-oem-dvd-03.webp",
+      "/images/products/windows-10-home-oem-dvd/windows-10-home-oem-dvd-04.webp",
+      "/images/products/windows-10-home-oem-dvd/windows-10-home-oem-dvd-05.webp",
+      "/images/products/windows-10-home-oem-dvd/windows-10-home-oem-dvd-06.webp",
+      "/images/products/windows-10-home-oem-dvd/windows-10-home-oem-dvd-07.webp"
+    ],
+    "windows-10-iot-ltsc-2019-oem": [
+      "/images/products/windows-10-iot-ltsc-2019-oem/windows-10-iot-ltsc-2019-oem-01.webp",
+      "/images/products/windows-10-iot-ltsc-2019-oem/windows-10-iot-ltsc-2019-oem-02.webp",
+      "/images/products/windows-10-iot-ltsc-2019-oem/windows-10-iot-ltsc-2019-oem-03.webp",
+      "/images/products/windows-10-iot-ltsc-2019-oem/windows-10-iot-ltsc-2019-oem-04.webp"
+    ],
+    "windows-10-iot-ltsc-2021-oem": [
+      "/images/products/windows-10-iot-ltsc-2021-oem/windows-10-iot-ltsc-2021-oem-01.webp",
+      "/images/products/windows-10-iot-ltsc-2021-oem/windows-10-iot-ltsc-2021-oem-02.webp",
+      "/images/products/windows-10-iot-ltsc-2021-oem/windows-10-iot-ltsc-2021-oem-03.webp"
+    ],
+    "windows-10-pro-fpp": [
+      "/images/products/windows-10-pro-fpp/windows-10-pro-fpp-01.webp",
+      "/images/products/windows-10-pro-fpp/windows-10-pro-fpp-02.webp",
+      "/images/products/windows-10-pro-fpp/windows-10-pro-fpp-03.webp",
+      "/images/products/windows-10-pro-fpp/windows-10-pro-fpp-04.webp",
+      "/images/products/windows-10-pro-fpp/windows-10-pro-fpp-05.webp",
+      "/images/products/windows-10-pro-fpp/windows-10-pro-fpp-06.webp",
+      "/images/products/windows-10-pro-fpp/windows-10-pro-fpp-07.webp",
+      "/images/products/windows-10-pro-fpp/windows-10-pro-fpp-08.webp",
+      "/images/products/windows-10-pro-fpp/windows-10-pro-fpp-09.webp",
+      "/images/products/windows-10-pro-fpp/windows-10-pro-fpp-10.webp"
+    ],
+    "windows-10-pro-oem-digital": [
+      "/images/products/windows-10-pro-oem-digital/windows-10-pro-oem-digital-01.webp"
+    ],
+    "windows-10-pro-oem-dvd": [
+      "/images/products/windows-10-pro-oem-dvd/windows-10-pro-oem-dvd-01.webp",
+      "/images/products/windows-10-pro-oem-dvd/windows-10-pro-oem-dvd-02.webp",
+      "/images/products/windows-10-pro-oem-dvd/windows-10-pro-oem-dvd-03.webp",
+      "/images/products/windows-10-pro-oem-dvd/windows-10-pro-oem-dvd-04.webp",
+      "/images/products/windows-10-pro-oem-dvd/windows-10-pro-oem-dvd-05.webp"
+    ],
+    "windows-10-pro-retail-digital": [
+      "/images/products/windows-10-pro-retail-digital/windows-10-pro-retail-digital-01.webp",
+      "/images/products/windows-10-pro-retail-digital/windows-10-pro-retail-digital-02.webp"
+    ],
+    "windows-11-home-digital": [
+      "/images/products/windows-11-home-digital/windows-11-home-digital-01.webp"
+    ],
+    "windows-11-home-fpp": [
+      "/images/products/windows-11-home-fpp/windows-11-home-fpp-01.webp",
+      "/images/products/windows-11-home-fpp/windows-11-home-fpp-02.webp",
+      "/images/products/windows-11-home-fpp/windows-11-home-fpp-03.webp",
+      "/images/products/windows-11-home-fpp/windows-11-home-fpp-04.webp",
+      "/images/products/windows-11-home-fpp/windows-11-home-fpp-05.webp",
+      "/images/products/windows-11-home-fpp/windows-11-home-fpp-06.webp"
+    ],
+    "windows-11-home-oem-dvd": [
+      "/images/products/windows-11-home-oem-dvd/windows-11-home-oem-dvd-01.webp",
+      "/images/products/windows-11-home-oem-dvd/windows-11-home-oem-dvd-02.webp",
+      "/images/products/windows-11-home-oem-dvd/windows-11-home-oem-dvd-03.webp",
+      "/images/products/windows-11-home-oem-dvd/windows-11-home-oem-dvd-04.webp",
+      "/images/products/windows-11-home-oem-dvd/windows-11-home-oem-dvd-05.webp",
+      "/images/products/windows-11-home-oem-dvd/windows-11-home-oem-dvd-06.webp"
+    ],
+    "windows-11-iot-ltsc-2024-oem": [
+      "/images/products/windows-11-iot-ltsc-2024-oem/windows-11-iot-ltsc-2024-oem-01.webp",
+      "/images/products/windows-11-iot-ltsc-2024-oem/windows-11-iot-ltsc-2024-oem-02.webp",
+      "/images/products/windows-11-iot-ltsc-2024-oem/windows-11-iot-ltsc-2024-oem-03.webp"
+    ],
+    "windows-11-pro-fpp": [
+      "/images/products/windows-11-pro-fpp/windows-11-pro-fpp-01.webp",
+      "/images/products/windows-11-pro-fpp/windows-11-pro-fpp-02.webp",
+      "/images/products/windows-11-pro-fpp/windows-11-pro-fpp-03.webp",
+      "/images/products/windows-11-pro-fpp/windows-11-pro-fpp-04.webp",
+      "/images/products/windows-11-pro-fpp/windows-11-pro-fpp-05.webp",
+      "/images/products/windows-11-pro-fpp/windows-11-pro-fpp-06.webp",
+      "/images/products/windows-11-pro-fpp/windows-11-pro-fpp-07.webp",
+      "/images/products/windows-11-pro-fpp/windows-11-pro-fpp-08.webp"
+    ],
+    "windows-11-pro-oem-digital": [
+      "/images/products/windows-11-pro-oem-digital/windows-11-pro-oem-digital-01.webp"
+    ],
+    "windows-11-pro-oem-dvd": [
+      "/images/products/windows-11-pro-oem-dvd/windows-11-pro-oem-dvd-01.webp",
+      "/images/products/windows-11-pro-oem-dvd/windows-11-pro-oem-dvd-02.webp",
+      "/images/products/windows-11-pro-oem-dvd/windows-11-pro-oem-dvd-03.webp",
+      "/images/products/windows-11-pro-oem-dvd/windows-11-pro-oem-dvd-04.webp",
+      "/images/products/windows-11-pro-oem-dvd/windows-11-pro-oem-dvd-05.webp",
+      "/images/products/windows-11-pro-oem-dvd/windows-11-pro-oem-dvd-06.webp"
+    ],
+    "windows-11-pro-retail-digital": [
+      "/images/products/windows-11-pro-retail-digital/windows-11-pro-retail-digital-01.webp"
+    ],
+    "windows-server-2016-datacenter-digital": [
+      "/images/products/windows-server-2016-datacenter-digital/windows-server-2016-datacenter-digital-01.webp"
+    ],
+    "windows-server-2016-standard-digital": [
+      "/images/products/windows-server-2016-standard-digital/windows-server-2016-standard-digital-01.webp"
+    ],
+    "windows-server-2019-datacenter-digital": [
+      "/images/products/windows-server-2019-datacenter-digital/windows-server-2019-datacenter-digital-01.webp",
+      "/images/products/windows-server-2019-datacenter-digital/windows-server-2019-datacenter-digital-02.webp",
+      "/images/products/windows-server-2019-datacenter-digital/windows-server-2019-datacenter-digital-03.webp"
+    ],
+    "windows-server-2019-datacenter-oem": [
+      "/images/products/windows-server-2019-datacenter-oem/windows-server-2019-datacenter-oem-01.webp",
+      "/images/products/windows-server-2019-datacenter-oem/windows-server-2019-datacenter-oem-02.webp",
+      "/images/products/windows-server-2019-datacenter-oem/windows-server-2019-datacenter-oem-03.webp",
+      "/images/products/windows-server-2019-datacenter-oem/windows-server-2019-datacenter-oem-04.webp",
+      "/images/products/windows-server-2019-datacenter-oem/windows-server-2019-datacenter-oem-05.webp",
+      "/images/products/windows-server-2019-datacenter-oem/windows-server-2019-datacenter-oem-06.webp",
+      "/images/products/windows-server-2019-datacenter-oem/windows-server-2019-datacenter-oem-07.webp"
+    ],
+    "windows-server-2019-standard-digital": [
+      "/images/products/windows-server-2019-standard-digital/windows-server-2019-standard-digital-01.webp"
+    ],
+    "windows-server-2019-standard-oem": [
+      "/images/products/windows-server-2019-standard-oem/windows-server-2019-standard-oem-01.webp",
+      "/images/products/windows-server-2019-standard-oem/windows-server-2019-standard-oem-02.webp",
+      "/images/products/windows-server-2019-standard-oem/windows-server-2019-standard-oem-03.webp",
+      "/images/products/windows-server-2019-standard-oem/windows-server-2019-standard-oem-04.webp",
+      "/images/products/windows-server-2019-standard-oem/windows-server-2019-standard-oem-05.webp",
+      "/images/products/windows-server-2019-standard-oem/windows-server-2019-standard-oem-06.webp",
+      "/images/products/windows-server-2019-standard-oem/windows-server-2019-standard-oem-07.webp",
+      "/images/products/windows-server-2019-standard-oem/windows-server-2019-standard-oem-08.webp"
+    ],
+    "windows-server-2022-datacenter-digital": [
+      "/images/products/windows-server-2022-datacenter-digital/windows-server-2022-datacenter-digital-01.webp"
+    ],
+    "windows-server-2022-datacenter-oem": [
+      "/images/products/windows-server-2022-datacenter-oem/windows-server-2022-datacenter-oem-01.webp",
+      "/images/products/windows-server-2022-datacenter-oem/windows-server-2022-datacenter-oem-02.webp",
+      "/images/products/windows-server-2022-datacenter-oem/windows-server-2022-datacenter-oem-03.webp",
+      "/images/products/windows-server-2022-datacenter-oem/windows-server-2022-datacenter-oem-04.webp",
+      "/images/products/windows-server-2022-datacenter-oem/windows-server-2022-datacenter-oem-05.webp"
+    ],
+    "windows-server-2022-standard-digital": [
+      "/images/products/windows-server-2022-standard-digital/windows-server-2022-standard-digital-01.webp"
+    ],
+    "windows-server-2022-standard-oem": [
+      "/images/products/windows-server-2022-standard-oem/windows-server-2022-standard-oem-01.webp",
+      "/images/products/windows-server-2022-standard-oem/windows-server-2022-standard-oem-02.webp",
+      "/images/products/windows-server-2022-standard-oem/windows-server-2022-standard-oem-03.webp",
+      "/images/products/windows-server-2022-standard-oem/windows-server-2022-standard-oem-04.webp",
+      "/images/products/windows-server-2022-standard-oem/windows-server-2022-standard-oem-05.webp",
+      "/images/products/windows-server-2022-standard-oem/windows-server-2022-standard-oem-06.webp"
+    ],
+    "windows-server-2025-datacenter-digital": [
+      "/images/products/windows-server-2025-datacenter-digital/windows-server-2025-datacenter-digital-01.webp"
+    ],
+    "windows-server-2025-datacenter-oem": [
+      "/images/products/windows-server-2025-datacenter-oem/windows-server-2025-datacenter-oem-01.webp",
+      "/images/products/windows-server-2025-datacenter-oem/windows-server-2025-datacenter-oem-02.webp",
+      "/images/products/windows-server-2025-datacenter-oem/windows-server-2025-datacenter-oem-03.webp",
+      "/images/products/windows-server-2025-datacenter-oem/windows-server-2025-datacenter-oem-04.webp",
+      "/images/products/windows-server-2025-datacenter-oem/windows-server-2025-datacenter-oem-05.webp",
+      "/images/products/windows-server-2025-datacenter-oem/windows-server-2025-datacenter-oem-06.webp"
+    ],
+    "windows-server-2025-standard-digital": [
+      "/images/products/windows-server-2025-standard-digital/windows-server-2025-standard-digital-01.webp"
+    ],
+    "windows-server-2025-standard-oem": [
+      "/images/products/windows-server-2025-standard-oem/windows-server-2025-standard-oem-01.webp",
+      "/images/products/windows-server-2025-standard-oem/windows-server-2025-standard-oem-02.webp",
+      "/images/products/windows-server-2025-standard-oem/windows-server-2025-standard-oem-03.webp",
+      "/images/products/windows-server-2025-standard-oem/windows-server-2025-standard-oem-04.webp",
+      "/images/products/windows-server-2025-standard-oem/windows-server-2025-standard-oem-05.webp"
+    ]
+  }
+}
