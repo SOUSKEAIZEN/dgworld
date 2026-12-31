@@ -628,14 +628,52 @@ test.describe("DG World comprehensive storefront journeys", () => {
       });
       await page.keyboard.press("Escape");
 
-      // 8. Desktop Compact Footer
+      // 8. Desktop Compact Inset Floating Footer (+ geometry check) + Tablet + Mobile Footer
+      await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto("/", { waitUntil: "networkidle" });
       await page.locator("footer").scrollIntoViewIfNeeded();
-      await page.waitForTimeout(350);
+      await page.waitForTimeout(450);
+
+      const footerGeometry = await page.evaluate(() => {
+        const card = document.querySelector("footer .footer-evergreen");
+        const rect = card?.getBoundingClientRect();
+        const style = card ? getComputedStyle(card) : null;
+        return {
+          height: Math.round(rect?.height ?? 0),
+          marginLeft: Math.round(rect?.left ?? 0),
+          marginRight: Math.round(window.innerWidth - (rect?.right ?? 0)),
+          radius: parseFloat(style?.borderTopLeftRadius ?? "0"),
+        };
+      });
+      console.log("[Footer 1440x900]", JSON.stringify(footerGeometry));
+      expect(footerGeometry.height).toBeLessThanOrEqual(295);
+      expect(footerGeometry.marginLeft).toBeGreaterThanOrEqual(24);
+      expect(footerGeometry.marginRight).toBeGreaterThanOrEqual(24);
+      expect(footerGeometry.radius).toBeGreaterThanOrEqual(24);
+
       await page.screenshot({
         path: `${shotDir}/08-desktop-footer.png`,
         fullPage: false,
       });
+
+      await page.setViewportSize({ width: 768, height: 1024 });
+      await page.goto("/", { waitUntil: "networkidle" });
+      await page.locator("footer").scrollIntoViewIfNeeded();
+      await page.waitForTimeout(450);
+      await page.screenshot({
+        path: `${shotDir}/08b-tablet-footer.png`,
+        fullPage: false,
+      });
+
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto("/", { waitUntil: "networkidle" });
+      await page.locator("footer").scrollIntoViewIfNeeded();
+      await page.waitForTimeout(450);
+      await page.screenshot({
+        path: `${shotDir}/08c-mobile-footer.png`,
+        fullPage: false,
+      });
+      await page.setViewportSize({ width: 1440, height: 900 });
 
       // 9. Desktop Login & Signup (1280x720 + 1440x900)
       await page.setViewportSize({ width: 1280, height: 720 });

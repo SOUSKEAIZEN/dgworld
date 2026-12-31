@@ -323,9 +323,58 @@ body {
   contain-intrinsic-size: auto 560px;
 }
 
+/* Inset Floating Evergreen Footer & Interactive Underline Links */
 .footer-evergreen {
-  background: linear-gradient(135deg, #102F24 0%, #0D2C1F 55%, #092219 100%);
-  border-top: 1px solid rgba(151, 207, 184, 0.16);
+  background:
+    radial-gradient(ellipse 58% 68% at 88% 12%, rgba(151, 207, 184, 0.14), transparent 64%),
+    radial-gradient(ellipse 46% 52% at 14% 92%, rgba(34, 115, 81, 0.18), transparent 60%),
+    linear-gradient(135deg, #123D2C 0%, #0D2C1F 54%, #092219 100%);
+  border: 1px solid rgba(151, 207, 184, 0.20);
+  box-shadow:
+    0 20px 54px rgba(9, 34, 25, 0.22),
+    0 4px 14px rgba(9, 34, 25, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -1px 0 rgba(151, 207, 184, 0.08);
+}
+
+.footer-cta-glass {
+  background: linear-gradient(135deg, rgba(151, 207, 184, 0.15), rgba(255, 249, 235, 0.06));
+  border: 1px solid rgba(151, 207, 184, 0.30);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition:
+    background-color 180ms var(--ease-standard),
+    border-color 180ms var(--ease-standard),
+    transform 180ms var(--ease-editorial);
+}
+
+.footer-cta-glass:hover {
+  background: linear-gradient(135deg, rgba(151, 207, 184, 0.24), rgba(255, 249, 235, 0.10));
+  border-color: rgba(151, 207, 184, 0.56);
+}
+
+.footer-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.footer-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background-color: rgba(151, 207, 184, 0.72);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 200ms var(--ease-editorial);
+}
+
+.footer-link:hover::after,
+.footer-link:focus-visible::after {
+  transform: scaleX(1);
 }
 
 /* Shared-observer GPU Scroll Reveals */

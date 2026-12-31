@@ -2,60 +2,70 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Minus, Plus } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
 import { FOOTER_COLUMNS } from "@/data/navigation";
 import { siteConfig } from "@/config/site";
 import { BrandMark } from "@/components/ui/BrandMark";
+import { RevealSection, StaggerItem } from "@/components/motion/MotionPrimitives";
 
 function FooterColumn({
   title,
   links,
+  index,
 }: {
   title: string;
   links: ReadonlyArray<{ label: string; href: string }>;
+  index: number;
 }) {
   const [openMobile, setOpenMobile] = useState(false);
 
   return (
-    <div>
-      {/* Mobile Accordion Header */}
-      <button
-        type="button"
-        onClick={() => setOpenMobile((o) => !o)}
-        aria-expanded={openMobile}
-        className="flex w-full md:hidden min-h-[46px] items-center justify-between border-b border-[#97CFB8]/16 py-2.5 text-left font-sans text-[15px] font-semibold text-[#FFF9EB] cursor-pointer"
-      >
-        <span>{title}</span>
-        {openMobile ? (
-          <Minus className="h-4 w-4 text-[#97CFB8]" aria-hidden="true" />
-        ) : (
-          <Plus className="h-4 w-4 text-[#97CFB8]" aria-hidden="true" />
-        )}
-      </button>
+    <StaggerItem index={index}>
+      <div>
+        {/* Mobile Accordion Trigger (< md) */}
+        <button
+          type="button"
+          onClick={() => setOpenMobile((o) => !o)}
+          aria-expanded={openMobile}
+          className="flex w-full md:hidden min-h-[44px] items-center justify-between border-b border-[#97CFB8]/14 py-2 text-left font-sans text-[14.5px] font-semibold text-[#FFF9EB] cursor-pointer"
+        >
+          <span>{title}</span>
+          <ChevronDown
+            className={`h-4 w-4 text-[#97CFB8] transition-transform duration-200 ${
+              openMobile ? "rotate-180" : ""
+            }`}
+            aria-hidden="true"
+          />
+        </button>
 
-      {/* Desktop Column Heading */}
-      <h3 className="hidden md:block font-sans text-[13.5px] font-semibold tracking-[0.02em] text-[#FFF9EB]">
-        {title}
-      </h3>
+        {/* Desktop & Tablet Heading */}
+        <h3 className="hidden md:block font-sans text-[14.5px] font-semibold tracking-[-0.01em] text-[#FFF9EB]">
+          {title}
+        </h3>
 
-      <ul
-        className={`mt-3 space-y-2.5 ${
-          openMobile ? "block pb-3" : "hidden md:block"
-        }`}
-      >
-        {links.map((link) => (
-          <li key={link.href + link.label}>
-            <Link
-              href={link.href}
-              prefetch={false}
-              className="inline-block text-[14px] font-normal text-[#CFE2D7] hover:text-[#FFF9EB] hover:translate-x-0.5 hover:underline underline-offset-4 transition-all duration-150"
-            >
-              {link.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
+        <ul
+          className={`mt-2 space-y-[6px] ${
+            openMobile ? "block pt-1 pb-2" : "hidden md:block"
+          }`}
+        >
+          {links.map((link) => (
+            <li key={link.href + link.label}>
+              <Link
+                href={link.href}
+                prefetch={false}
+                className="footer-link group text-[13.5px] font-normal leading-[1.3] text-[#CBE0D4] hover:text-[#FFF9EB] transition-colors duration-150"
+              >
+                <span>{link.label}</span>
+                <ArrowRight
+                  className="h-3 w-3 opacity-0 -translate-x-1 text-[#97CFB8] transition-all duration-200 group-hover:opacity-90 group-hover:translate-x-0"
+                  aria-hidden="true"
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </StaggerItem>
   );
 }
 
@@ -63,43 +73,64 @@ export function SiteFooter() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="footer-evergreen mt-16 text-[#FFF9EB]">
-      <div className="dg-container py-10 sm:py-12 lg:py-14">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_1fr] lg:gap-12">
-          {/* Column 1 — Brand */}
-          <div className="space-y-3.5">
-            <BrandMark variant="light" size="md" />
-            <p className="max-w-[310px] text-[14.5px] leading-[1.6] text-[#CFE2D7]">
-              Find the right software for your work, your device and your
-              everyday needs.
-            </p>
-            <div className="pt-0.5">
-              <Link
-                href="/#software-finder"
-                className="group inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#97CFB8] hover:text-[#FFF9EB] underline-offset-4 hover:underline transition-colors"
-              >
-                Find your software
-                <ArrowUpRight
-                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </Link>
+    <footer className="mt-10 sm:mt-12 px-3 sm:px-6 lg:px-9 pb-4 sm:pb-6 lg:pb-7">
+      <div className="mx-auto w-full max-w-[1360px]">
+        <div className="footer-evergreen relative overflow-hidden rounded-[24px] sm:rounded-[28px] lg:rounded-[30px] text-[#FFF9EB] px-5 py-5 sm:px-8 sm:py-6 lg:px-11 lg:pt-6 lg:pb-4">
+          {/* Subtle oversized engraved DG monogram watermark */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none select-none hidden sm:block absolute -right-4 -bottom-7 font-serif font-medium text-[150px] lg:text-[185px] leading-none tracking-[-0.06em] text-[#97CFB8]/[0.04]"
+          >
+            DG
+          </span>
+
+          <RevealSection yOffset={10}>
+            <div className="relative z-10 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-x-8 md:gap-y-6 lg:grid-cols-[1.45fr_0.9fr_0.95fr_0.9fr] lg:gap-9">
+              {/* Column 1 — Enhanced Brand Presence & Glass CTA */}
+              <StaggerItem index={0}>
+                <div className="flex flex-col items-start justify-between space-y-3">
+                  <BrandMark variant="light" size="md" />
+                  <p className="max-w-[300px] text-[14px] leading-[1.5] text-[#CBE0D4]">
+                    Software for work, creation, and server infrastructure across Windows &amp; macOS.
+                  </p>
+                  <div className="pt-0.5">
+                    <Link
+                      href="/#software-finder"
+                      className="footer-cta-glass group inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold text-[#FFF9EB]"
+                    >
+                      <span>Find your software</span>
+                      <ArrowUpRight
+                        className="h-3.5 w-3.5 text-[#97CFB8] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </div>
+                </div>
+              </StaggerItem>
+
+              <FooterColumn index={1} title="Shop" links={FOOTER_COLUMNS.shop} />
+              <FooterColumn
+                index={2}
+                title="Customer care"
+                links={FOOTER_COLUMNS.care}
+              />
+              <FooterColumn
+                index={3}
+                title="Information"
+                links={FOOTER_COLUMNS.info}
+              />
             </div>
-          </div>
 
-          <FooterColumn title="Shop" links={FOOTER_COLUMNS.shop} />
-          <FooterColumn title="Customer care" links={FOOTER_COLUMNS.care} />
-          <FooterColumn title="Information" links={FOOTER_COLUMNS.info} />
-        </div>
-
-        {/* Bottom Legal & Currency Row */}
-        <div className="mt-10 flex flex-col gap-2 border-t border-[#97CFB8]/16 pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[13px] text-[#B7CEC2]">
-            © {currentYear} {siteConfig.brandName}. All rights reserved.
-          </p>
-          <p className="font-mono text-[11.5px] uppercase tracking-[0.08em] text-[#97CFB8]">
-            {siteConfig.country} · {siteConfig.currency} ₹
-          </p>
+            {/* Delicate Divider & Aligned Bottom Row */}
+            <div className="relative z-10 mt-4 flex flex-col gap-1.5 border-t border-[#97CFB8]/16 pt-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-[12.5px] text-[#B7CEC2]">
+                © {currentYear} {siteConfig.brandName}. All rights reserved.
+              </p>
+              <p className="font-mono text-[11px] uppercase tracking-[0.09em] text-[#97CFB8]">
+                {siteConfig.country} · {siteConfig.currency} ₹
+              </p>
+            </div>
+          </RevealSection>
         </div>
       </div>
     </footer>
