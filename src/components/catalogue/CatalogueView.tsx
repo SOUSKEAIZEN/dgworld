@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -26,6 +27,8 @@ import type {
 } from "@/types/catalogue";
 import { ProductCard } from "@/components/products/ProductCard";
 import { EDITORIAL_EASE } from "@/components/motion/MotionPrimitives";
+import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
+import { useHydrated } from "@/hooks/useHydrated";
 
 interface CatalogueViewProps {
   baseProducts: Product[];
@@ -66,8 +69,19 @@ export function CatalogueView({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const prefersReducedMotion = useReducedMotion();
+  const hydrated = useHydrated();
 
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  useBodyScrollLock(mobileFiltersOpen);
+
+  useEffect(() => {
+    if (!mobileFiltersOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileFiltersOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileFiltersOpen]);
   const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
   const [optimisticQs, setOptimisticQs] = useState<{
     base: string;
@@ -664,65 +678,71 @@ export function CatalogueView({
         </div>
       </div>
 
-      {/* Mobile Filter Bottom Sheet */}
-      <AnimatePresence>
-        {mobileFiltersOpen && (
-          <div
-            className="fixed inset-0 z-50 flex items-end lg:hidden"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Filter software options"
-          >
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileFiltersOpen(false)}
-              className="fixed inset-0 bg-[#0D2C1F]/40 backdrop-blur-xs"
-            />
-            <motion.div
-              initial={prefersReducedMotion ? { opacity: 0 } : { y: "100%" }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { y: "100%" }}
-              transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
-              className="glass-surface-strong relative z-10 flex max-h-[85dvh] w-full flex-col rounded-t-[28px]"
-            >
-              <div className="flex items-center justify-between border-b border-[#102B21]/10 px-5 py-4">
-                <span className="font-serif text-[20px] font-medium text-[#0D2C1F]">
-                  Filters
-                </span>
-                <button
-                  type="button"
+      {/* Mobile Filter Bottom Sheet — Portal with independent blurred backdrop & solid cream panel */}
+      {hydrated &&
+        createPortal(
+          <AnimatePresence>
+            {mobileFiltersOpen && (
+              <>
+                <motion.div
+                  key="filter-backdrop"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.22 }}
                   onClick={() => setMobileFiltersOpen(false)}
-                  aria-label="Close filters"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#102B21] hover:bg-[#102B21]/8 cursor-pointer"
+                  aria-hidden="true"
+                  className="fixed inset-0 z-[200] bg-[#071C14]/38 backdrop-blur-[6px] lg:hidden"
+                />
+                <motion.div
+                  key="filter-drawer"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Filter software options"
+                  initial={prefersReducedMotion ? { opacity: 0 } : { y: "100%" }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={prefersReducedMotion ? { opacity: 0 } : { y: "100%" }}
+                  transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
+                  className="surface-opaque fixed inset-x-0 bottom-0 z-[210] flex max-h-[85dvh] w-full flex-col rounded-t-[28px] bg-[#FFFDF6] lg:hidden"
                 >
-                  <X className="h-5 w-5" aria-hidden="true" />
-                </button>
-              </div>
-              <div className="flex-1 overflow-y-auto px-5 py-5">
-                {renderFilterGroups()}
-              </div>
-              <div className="flex items-center gap-3 border-t border-[#102B21]/10 px-5 pt-3 pb-[calc(18px+env(safe-area-inset-bottom))]">
-                <button
-                  type="button"
-                  onClick={clearAllFilters}
-                  className="min-h-[44px] rounded-full border border-[#102B21]/16 bg-[#FFFCF5] px-5 text-[14px] font-semibold text-[#102B21] cursor-pointer"
-                >
-                  Clear all
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMobileFiltersOpen(false)}
-                  className="btn-accent flex-1 min-h-[44px] rounded-full px-5 text-[14px] font-semibold cursor-pointer"
-                >
-                  Show {results.length} {results.length === 1 ? "title" : "titles"}
-                </button>
-              </div>
-            </motion.div>
-          </div>
+                  <div className="flex items-center justify-between border-b border-[#102B21]/10 px-5 py-4">
+                    <span className="font-serif text-[20px] font-medium text-[#0D2C1F]">
+                      Filters
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setMobileFiltersOpen(false)}
+                      aria-label="Close filters"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#102B21] hover:bg-[#102B21]/8 cursor-pointer"
+                    >
+                      <X className="h-5 w-5" aria-hidden="true" />
+                    </button>
+                  </div>
+                  <div className="flex-1 overflow-y-auto px-5 py-5">
+                    {renderFilterGroups()}
+                  </div>
+                  <div className="flex items-center gap-3 border-t border-[#102B21]/10 bg-[#FFFDF6] px-5 pt-3 pb-[calc(18px+env(safe-area-inset-bottom))]">
+                    <button
+                      type="button"
+                      onClick={clearAllFilters}
+                      className="min-h-[44px] rounded-full border border-[#102B21]/16 bg-[#FFFCF5] px-5 text-[14px] font-semibold text-[#102B21] cursor-pointer"
+                    >
+                      Clear all
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMobileFiltersOpen(false)}
+                      className="btn-accent flex-1 min-h-[44px] rounded-full px-5 text-[14px] font-semibold cursor-pointer"
+                    >
+                      Show {results.length} {results.length === 1 ? "title" : "titles"}
+                    </button>
+                  </div>
+                </motion.div>
+              </>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </div>
   );
 }

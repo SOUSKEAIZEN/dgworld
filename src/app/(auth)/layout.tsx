@@ -1,0 +1,33 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { BrandMark } from "@/components/ui/BrandMark";
+
+export default function AuthLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <header className="w-full py-4 sm:py-5">
+        <div className="dg-container flex items-center justify-between gap-4">
+          <BrandMark size="md" />
+          <Link
+            href="/shop"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#102B21]/14 bg-[#FFFDF6] px-4 text-[13.5px] font-semibold text-[#0D2C1F] hover:border-[#227351] transition-colors"
+          >
+            <ArrowLeft className="h-3.5 w-3.5 text-[#227351]" aria-hidden="true" />
+            Return to store
+          </Link>
+        </div>
+      </header>
+
+      <main
+        id="main-content"
+        className="flex flex-1 items-center justify-center pb-8 sm:pb-12"
+      >
+        {children}
+      </main>
+    </div>
+  );
+}

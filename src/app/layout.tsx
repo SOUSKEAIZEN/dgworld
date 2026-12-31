@@ -5,8 +5,6 @@ import { siteConfig } from "@/config/site";
 import { BasketFlightLayer } from "@/components/basket/BasketFlightLayer";
 import { MiniBasketDrawer } from "@/components/basket/MiniBasketDrawer";
 import { ToastStack } from "@/components/basket/ToastStack";
-import { SiteFooter } from "@/components/layout/SiteFooter";
-import { SiteHeader } from "@/components/navigation/SiteHeader";
 import { SearchOverlay } from "@/components/search/SearchOverlay";
 import "./globals.css";
 
@@ -71,21 +69,12 @@ export default function RootLayout({
       <body className="ambient-grain relative flex min-h-dvh flex-col font-sans antialiased selection:bg-[#97CFB8]/45 selection:text-[#0D2C1F]">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-full focus:bg-[#0D2C1F] focus:px-5 focus:py-2.5 focus:text-[14px] focus:font-semibold focus:text-[#FFF9EB]"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[350] focus:rounded-full focus:bg-[#0D2C1F] focus:px-5 focus:py-2.5 focus:text-[14px] focus:font-semibold focus:text-[#FFF9EB]"
         >
           Skip to main content
         </a>
 
-        <SiteHeader />
-
-        <main
-          id="main-content"
-          className="flex-1 min-h-dvh pt-[88px] sm:pt-[108px]"
-        >
-          {children}
-        </main>
-
-        <SiteFooter />
+        {children}
 
         <SearchOverlay />
         <MiniBasketDrawer />

@@ -64,18 +64,13 @@ export const MEGA_MENU_CATEGORIES = [
 ];
 
 export const FOOTER_COLUMNS = {
-  discover: [
-    { label: "Explore all software", href: "/shop" },
-    { label: "Software finder", href: "/#software-finder" },
-    { label: "Compare editions", href: "/#buying-guidance" },
-  ],
   shop: [
     { label: "All software", href: "/shop" },
     { label: "Windows", href: "/category/windows" },
-    { label: "Office", href: "/category/office" },
+    { label: "Microsoft Office", href: "/category/office" },
     { label: "Microsoft 365", href: "/category/microsoft-365" },
     { label: "Windows Server", href: "/category/windows-server" },
-    { label: "Visio and Project", href: "/category/visio-project" },
+    { label: "Visio & Project", href: "/category/visio-project" },
   ],
   care: [
     { label: "Help centre", href: "/support" },
@@ -83,11 +78,12 @@ export const FOOTER_COLUMNS = {
     { label: "My account", href: "/account" },
     { label: "Wishlist", href: "/wishlist" },
     { label: "Shopping basket", href: "/cart" },
+    { label: "Compare editions", href: "/#buying-guidance" },
   ],
   info: [
     { label: "About us", href: "/about" },
     { label: "Privacy policy", href: "/privacy-policy" },
-    { label: "Terms and conditions", href: "/terms" },
+    { label: "Terms & conditions", href: "/terms" },
     { label: "Refund policy", href: "/refund-policy" },
     { label: "Delivery policy", href: "/delivery-policy" },
   ],

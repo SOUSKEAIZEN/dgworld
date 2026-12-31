@@ -10,6 +10,7 @@ import { EDITORIAL_EASE } from "@/components/motion/MotionPrimitives";
 export function ToastStack() {
   const prefersReducedMotion = useReducedMotion();
   const toasts = useBasketStore((s) => s.toasts);
+  const drawerOpen = useBasketStore((s) => s.drawerOpen);
   const dismissToast = useBasketStore((s) => s.dismissToast);
   const openDrawer = useBasketStore((s) => s.openDrawer);
 
@@ -26,10 +27,11 @@ export function ToastStack() {
     <div
       aria-live="polite"
       aria-atomic="true"
-      className="pointer-events-none fixed right-4 bottom-[calc(16px+env(safe-area-inset-bottom))] z-50 flex w-full max-w-[360px] flex-col gap-2.5 pl-4"
+      className="pointer-events-none fixed right-4 bottom-[calc(16px+env(safe-area-inset-bottom))] z-[300] flex w-full max-w-[360px] flex-col gap-2.5 pl-4"
     >
       <AnimatePresence>
-        {toasts.map((toast) => (
+        {!drawerOpen &&
+          toasts.map((toast) => (
           <motion.div
             key={toast.id}
             initial={
@@ -44,7 +46,7 @@ export function ToastStack() {
                 : { opacity: 0, y: 10, scale: 0.96 }
             }
             transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
-            className="glass-surface-strong pointer-events-auto rounded-[20px] p-4"
+            className="surface-opaque pointer-events-auto rounded-[20px] p-4"
           >
             <div className="flex items-start gap-3">
               <CheckCircle2

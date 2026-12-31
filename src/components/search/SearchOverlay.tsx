@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -10,7 +11,10 @@ import {
   searchCatalogue,
 } from "@/lib/catalogue/catalogue-helpers";
 import { formatPriceInPaise } from "@/lib/formatting/currency";
+import { useBasketStore } from "@/stores/basket-store";
 import { useSearchStore } from "@/stores/search-store";
+import { useHydrated } from "@/hooks/useHydrated";
+import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { SmartProductImage } from "@/components/ui/SmartProductImage";
 import { EDITORIAL_EASE } from "@/components/motion/MotionPrimitives";
 
@@ -26,6 +30,7 @@ const SUGGESTED_SEARCHES = [
 export function SearchOverlay() {
   const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
+  const hydrated = useHydrated();
 
   const open = useSearchStore((s) => s.open);
   const recentQueries = useSearchStore((s) => s.recentQueries);
@@ -33,11 +38,14 @@ export function SearchOverlay() {
   const closeSearch = useSearchStore((s) => s.closeSearch);
   const recordQuery = useSearchStore((s) => s.recordQuery);
   const clearHistory = useSearchStore((s) => s.clearHistory);
+  const closeDrawer = useBasketStore((s) => s.closeDrawer);
 
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
+
+  useBodyScrollLock(open);
 
   const results = useMemo(() => searchCatalogue(query, 8), [query]);
 
@@ -49,6 +57,7 @@ export function SearchOverlay() {
           closeSearch();
         } else {
           openerRef.current = document.activeElement as HTMLElement | null;
+          closeDrawer();
           openSearch();
         }
       } else if (e.key === "Escape" && open) {
@@ -58,7 +67,7 @@ export function SearchOverlay() {
     };
     window.addEventListener("keydown", onGlobalKey);
     return () => window.removeEventListener("keydown", onGlobalKey);
-  }, [open, openSearch, closeSearch]);
+  }, [open, openSearch, closeSearch, closeDrawer]);
 
   useEffect(() => {
     if (open) {
@@ -71,6 +80,8 @@ export function SearchOverlay() {
       openerRef.current = null;
     }
   }, [open]);
+
+  if (!hydrated) return null;
 
   const safeActiveIndex = results.length > 0 ? activeIndex % results.length : 0;
 
@@ -110,11 +121,11 @@ export function SearchOverlay() {
     }
   };
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-16 sm:pt-24 pb-6"
+          className="fixed inset-0 z-[220] flex items-start justify-center px-4 pt-16 sm:pt-24 pb-6"
           role="dialog"
           aria-modal="true"
           aria-label="Search software catalogue"
@@ -125,7 +136,7 @@ export function SearchOverlay() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={closeSearch}
-            className="fixed inset-0 bg-[#0D2C1F]/35 backdrop-blur-xs"
+            className="fixed inset-0 z-[200] bg-[#071C14]/38 backdrop-blur-[6px]"
           />
 
           <motion.div
@@ -136,13 +147,15 @@ export function SearchOverlay() {
             }
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={
-              prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: -8, scale: 0.98 }
             }
-            transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
-            className="glass-surface-strong relative z-10 w-full max-w-[740px] overflow-hidden rounded-[28px]"
+            transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
+            className="surface-opaque relative z-[220] w-full max-w-[740px] overflow-hidden rounded-[26px]"
           >
             {/* Search Input Header */}
-            <div className="flex items-center gap-3 border-b border-[#102B21]/10 px-5 py-4">
+            <div className="flex items-center gap-3 border-b border-[#102B21]/10 bg-[#FFFDF6] px-5 py-4">
               <Search className="h-5 w-5 shrink-0 text-[#227351]" aria-hidden="true" />
               <input
                 ref={inputRef}
@@ -174,14 +187,14 @@ export function SearchOverlay() {
                 type="button"
                 onClick={closeSearch}
                 aria-label="Close search"
-                className="inline-flex h-9 items-center rounded-full border border-[#102B21]/12 px-3 font-mono text-[11px] uppercase tracking-[0.06em] text-[#465D50] hover:bg-[#102B21]/6 cursor-pointer"
+                className="inline-flex h-9 items-center rounded-full border border-[#102B21]/14 px-3 font-mono text-[11px] uppercase tracking-[0.06em] text-[#465D50] hover:bg-[#102B21]/6 cursor-pointer"
               >
                 Esc
               </button>
             </div>
 
-            {/* Body */}
-            <div className="max-h-[65dvh] overflow-y-auto p-4 sm:p-5">
+            {/* Opaque Search Body */}
+            <div className="max-h-[65dvh] overflow-y-auto bg-[#FFFDF6] p-4 sm:p-5">
               {!query.trim() ? (
                 <div className="space-y-5">
                   {recentQueries.length > 0 && (
@@ -205,7 +218,7 @@ export function SearchOverlay() {
                             key={item}
                             type="button"
                             onClick={() => setQuery(item)}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFCF5] border border-[#102B21]/12 px-3.5 py-1.5 text-[13px] font-medium text-[#102B21] hover:border-[#227351] cursor-pointer"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F0DF] border border-[#102B21]/12 px-3.5 py-1.5 text-[13px] font-medium text-[#102B21] hover:border-[#227351] cursor-pointer"
                           >
                             <Clock className="h-3.5 w-3.5 text-[#465D50]" aria-hidden="true" />
                             {item}
@@ -225,7 +238,7 @@ export function SearchOverlay() {
                           key={term}
                           type="button"
                           onClick={() => setQuery(term)}
-                          className="rounded-full bg-[#DDE9DF]/65 hover:bg-[#97CFB8]/45 px-3.5 py-1.5 text-[13px] font-medium text-[#0D2C1F] transition-colors cursor-pointer"
+                          className="rounded-full bg-[#DDE9DF]/75 hover:bg-[#97CFB8]/50 px-3.5 py-1.5 text-[13px] font-medium text-[#0D2C1F] transition-colors cursor-pointer"
                         >
                           {term}
                         </button>
@@ -239,13 +252,14 @@ export function SearchOverlay() {
                     No matching editions for &ldquo;{query}&rdquo;
                   </p>
                   <p className="mt-1.5 text-[14px] text-[#465D50]">
-                    Try searching by product family (Windows 11, Office 2024, Server 2022, Visio, or Microsoft 365).
+                    Try searching by product family (Windows 11, Office 2024,
+                    Server 2022, Visio, or Microsoft 365).
                   </p>
                   <div className="mt-4 flex justify-center gap-3">
                     <button
                       type="button"
                       onClick={() => setQuery("")}
-                      className="rounded-full border border-[#102B21]/15 bg-[#FFFCF5] px-4 py-2 text-[13px] font-semibold text-[#102B21] cursor-pointer"
+                      className="rounded-full border border-[#102B21]/15 bg-[#F7F0DF] px-4 py-2 text-[13px] font-semibold text-[#102B21] cursor-pointer"
                     >
                       Clear search
                     </button>
@@ -295,11 +309,11 @@ export function SearchOverlay() {
                         }
                         className={`flex w-full items-center gap-4 rounded-[18px] p-2.5 text-left transition-colors cursor-pointer ${
                           isActive
-                            ? "bg-[#DDE9DF]/75 ring-1 ring-[#227351]/30"
-                            : "hover:bg-[#FFFCF5]/80"
+                            ? "bg-[#DDE9DF]/80 ring-1 ring-[#227351]/30"
+                            : "hover:bg-[#F7F0DF]/70"
                         }`}
                       >
-                        <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-[12px] bg-[#FFFCF5] border border-[#102B21]/10">
+                        <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-[12px] bg-[#FFFFFF] border border-[#102B21]/10">
                           <SmartProductImage
                             src={match.variant.thumbnail}
                             alt={match.product.name}
@@ -334,6 +348,7 @@ export function SearchOverlay() {
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

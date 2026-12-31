@@ -255,33 +255,169 @@ test.describe("DG World comprehensive storefront journeys", () => {
     await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   });
 
-  test("responsive viewports and mobile menu without horizontal overflow", async ({
+  test("login and signup exclude footer globally, and Back to top is absent everywhere", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    attachErrorListeners(page, errors);
+
+    // Auth routes must not render any <footer> or Back to top control
+    for (const authPath of ["/login", "/signup"]) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(authPath);
+      await expect(page.locator("footer")).toHaveCount(0);
+      await expect(page.getByText(/Back to top/i)).toHaveCount(0);
+      await expect(page.getByRole("link", { name: "Return to store", exact: true })).toBeVisible();
+    }
+
+    // Storefront routes must not render any Back to top button
+    for (const storePath of [
+      "/",
+      "/shop",
+      "/product/windows-11-pro",
+      "/cart",
+      "/about",
+    ]) {
+      await page.goto(storePath);
+      await expect(page.getByText(/Back to top/i)).toHaveCount(0);
+    }
+
+    expect(errors).toEqual([]);
+  });
+
+  test("hero fits laptop viewports, surfaces are opaque, and basket drawer locks scroll", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    attachErrorListeners(page, errors);
+
+    // Verify compact laptop viewports (1280x720 and 1366x768) show headline, CTAs, active card & controls without vertical stacking
+    for (const vp of [
+      { width: 1280, height: 720 },
+      { width: 1366, height: 768 },
+    ]) {
+      await page.setViewportSize(vp);
+      await page.goto("/", { waitUntil: "networkidle" });
+
+      const heroCheck = await page.evaluate(() => {
+        const header = document.querySelector("header");
+        const h1 = document.querySelector("h1");
+        const primaryCta = Array.from(document.querySelectorAll("a")).find((a) =>
+          a.textContent?.includes("Explore software")
+        );
+        const stage = document.querySelector(".hero-stage");
+        const controls = document.querySelector('[aria-label="Next featured product"]');
+        const h1Rect = h1?.getBoundingClientRect();
+        const ctaRect = primaryCta?.getBoundingClientRect();
+        const stageRect = stage?.getBoundingClientRect();
+        const ctrlRect = controls?.getBoundingClientRect();
+        const headerRect = header?.getBoundingClientRect();
+        return {
+          vpH: window.innerHeight,
+          headerBottom: headerRect?.bottom ?? 0,
+          h1Top: h1Rect?.top ?? 0,
+          h1Bottom: h1Rect?.bottom ?? 0,
+          ctaBottom: ctaRect?.bottom ?? 0,
+          ctaRight: ctaRect?.right ?? 0,
+          stageLeft: stageRect?.left ?? 0,
+          stageTop: stageRect?.top ?? 0,
+          stageHeight: stageRect?.height ?? 0,
+          stageBottom: stageRect?.bottom ?? 0,
+          ctrlBottom: ctrlRect?.bottom ?? 0,
+        };
+      });
+
+      expect(heroCheck.h1Top).toBeGreaterThan(heroCheck.headerBottom);
+      expect(heroCheck.stageTop).toBeGreaterThan(heroCheck.headerBottom);
+      expect(heroCheck.stageHeight).toBeLessThanOrEqual(490);
+      expect(heroCheck.ctaRight).toBeLessThanOrEqual(heroCheck.stageLeft + 12);
+      expect(heroCheck.ctaBottom).toBeLessThanOrEqual(heroCheck.vpH + 8);
+      expect(heroCheck.stageBottom).toBeLessThanOrEqual(heroCheck.vpH + 16);
+      expect(heroCheck.ctrlBottom).toBeLessThanOrEqual(heroCheck.vpH + 24);
+    }
+
+    // Verify scrolled header, Mega Menu, and Basket Drawer background opacity & scroll lock
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/shop", { waitUntil: "networkidle" });
+    await page.evaluate(() => window.scrollTo(0, 320));
+    await page.waitForTimeout(220);
+
+    const scrolledHeaderBg = await page
+      .locator("header nav")
+      .first()
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    // Scrolled header should have >= 0.95 alpha or opaque rgb()
+    expect(scrolledHeaderBg).toMatch(/rgba?\(255,\s*253,\s*246(,\s*(0\.9[5-9]|1(\.0+)?))?\)/);
+
+    // Open All Software Mega Menu
+    await page.getByRole("button", { name: /Toggle software categories menu/i }).click();
+    const megaMenu = page.locator("#all-software-mega-menu");
+    await expect(megaMenu).toBeVisible();
+    const megaBg = await megaMenu.evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(megaBg).toBe("rgb(255, 253, 246)");
+    await page.keyboard.press("Escape");
+    await expect(megaMenu).toBeHidden();
+
+    // Open empty Shopping Basket Drawer -> verify solid cream background, body scroll lock, Escape + focus restore
+    const basketTrigger = page.getByRole("button", { name: /Open shopping basket/i });
+    await basketTrigger.click();
+    const basketDialog = page.getByRole("dialog", { name: "Shopping basket" });
+    await expect(basketDialog).toBeVisible();
+    await expect(page.getByText("Your basket is empty")).toBeVisible();
+    const basketBg = await basketDialog.evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(basketBg).toBe("rgb(255, 253, 246)");
+    const overflowLocked = await page.evaluate(() => document.body.style.overflow);
+    expect(overflowLocked).toBe("hidden");
+
+    await page.keyboard.press("Escape");
+    await expect(basketDialog).toBeHidden();
+    const overflowRestored = await page.evaluate(() => document.body.style.overflow);
+    expect(overflowRestored).toBe("");
+
+    expect(errors).toEqual([]);
+  });
+
+  test("responsive 11-viewport check, mobile accordions, and mobile menu without horizontal overflow", async ({
     page,
   }) => {
     const viewports = [
       { width: 320, height: 568 },
-      { width: 375, height: 812 },
+      { width: 360, height: 800 },
       { width: 390, height: 844 },
+      { width: 430, height: 932 },
       { width: 768, height: 1024 },
+      { width: 1024, height: 768 },
       { width: 1280, height: 720 },
+      { width: 1366, height: 768 },
       { width: 1440, height: 900 },
+      { width: 1536, height: 864 },
       { width: 1920, height: 1080 },
     ];
 
     for (const vp of viewports) {
       await page.setViewportSize(vp);
-      await page.goto("/");
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth > document.documentElement.clientWidth
-      );
-      expect(overflow, `No horizontal overflow at ${vp.width}x${vp.height}`).toBe(
-        false
-      );
+      for (const route of ["/", "/shop", "/login"]) {
+        await page.goto(route);
+        const overflow = await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth >
+            document.documentElement.clientWidth
+        );
+        expect(
+          overflow,
+          `No horizontal overflow on ${route} at ${vp.width}x${vp.height}`
+        ).toBe(false);
+      }
     }
 
-    // Journey 20: Mobile menu works
-    await page.setViewportSize({ width: 375, height: 812 });
+    // Mobile menu & mobile footer accordion interaction at 390x844
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
+    const shopAccordionBtn = page.locator("footer").getByRole("button", { name: "Shop" });
+    await shopAccordionBtn.scrollIntoViewIfNeeded();
+    await shopAccordionBtn.click();
+    await expect(page.locator("footer").getByRole("link", { name: "All software" })).toBeVisible();
+
     await page.getByRole("button", { name: "Open navigation menu" }).click();
     const drawer = page.getByRole("dialog", { name: "Mobile menu" });
     await expect(drawer).toBeVisible();
@@ -289,7 +425,7 @@ test.describe("DG World comprehensive storefront journeys", () => {
     await expect(page).toHaveURL(/\/category\/windows-server/);
   });
 
-  test("visual screenshots across desktop, tablet, mobile and measured Core Web Vitals", async ({
+  test("visual screenshots across all 12 verification scenarios and Core Web Vitals", async ({
     page,
     browserName,
   }, testInfo) => {
@@ -355,7 +491,7 @@ test.describe("DG World comprehensive storefront journeys", () => {
     });
 
     await page.goto("/", { waitUntil: "networkidle" });
-    await page.waitForTimeout(350);
+    await page.waitForTimeout(450);
 
     const metrics = await page.evaluate(() => {
       const nav = performance.getEntriesByType("navigation")[0] as
@@ -387,40 +523,112 @@ test.describe("DG World comprehensive storefront journeys", () => {
     expect(metrics.cls).toBeLessThanOrEqual(0.1);
 
     if (browserName === "chromium") {
+      // 1. Desktop 1440x900 Hero
       await page.screenshot({
-        path: `${shotDir}/desktop-home.png`,
+        path: `${shotDir}/01-desktop-hero-1440.png`,
         fullPage: false,
       });
 
+      // 2. Desktop 1280x720 Compact Laptop Hero
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.goto("/", { waitUntil: "networkidle" });
+      await page.waitForTimeout(450);
+      await page.screenshot({
+        path: `${shotDir}/02-desktop-hero-1280.png`,
+        fullPage: false,
+      });
+
+      // 3. Desktop Scrolled Header over /shop product grid
+      await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto("/shop", { waitUntil: "networkidle" });
+      await page.evaluate(() => window.scrollTo(0, 320));
+      await page.waitForTimeout(300);
       await page.screenshot({
-        path: `${shotDir}/desktop-shop.png`,
+        path: `${shotDir}/03-desktop-scrolled-header.png`,
         fullPage: false,
       });
 
+      // 4. Desktop Mega Menu Open over /shop
+      await page.getByRole("button", { name: /Toggle software categories menu/i }).click();
+      await page.waitForTimeout(300);
+      await page.screenshot({
+        path: `${shotDir}/04-desktop-mega-menu.png`,
+        fullPage: false,
+      });
+      await page.keyboard.press("Escape");
+
+      // 5. Desktop Empty Basket Drawer
+      await page.goto("/", { waitUntil: "networkidle" });
+      await page.getByRole("button", { name: /Open shopping basket/i }).click();
+      await page.waitForTimeout(350);
+      await page.screenshot({
+        path: `${shotDir}/05-desktop-basket-empty.png`,
+        fullPage: false,
+      });
+      await page.keyboard.press("Escape");
+
+      // 6. Desktop Filled Basket Drawer
       await page.goto("/product/windows-11-pro", { waitUntil: "networkidle" });
+      await page.getByRole("button", { name: "Add to basket" }).first().click();
+      await page.waitForTimeout(450);
+      await page.getByRole("button", { name: /Open shopping basket/i }).click();
+      await page.waitForTimeout(350);
       await page.screenshot({
-        path: `${shotDir}/desktop-product.png`,
+        path: `${shotDir}/06-desktop-basket-filled.png`,
+        fullPage: false,
+      });
+      await page.keyboard.press("Escape");
+
+      // 7. Desktop Global Search Overlay
+      await page.keyboard.press("Control+k");
+      await page.getByLabel("Search software products").fill("win 11 pro");
+      await page.waitForTimeout(300);
+      await page.screenshot({
+        path: `${shotDir}/07-desktop-search-overlay.png`,
+        fullPage: false,
+      });
+      await page.keyboard.press("Escape");
+
+      // 8. Desktop Compact Footer
+      await page.goto("/", { waitUntil: "networkidle" });
+      await page.locator("footer").scrollIntoViewIfNeeded();
+      await page.waitForTimeout(350);
+      await page.screenshot({
+        path: `${shotDir}/08-desktop-footer.png`,
         fullPage: false,
       });
 
+      // 9. Desktop Login (No Footer)
       await page.goto("/login", { waitUntil: "networkidle" });
+      await page.waitForTimeout(400);
       await page.screenshot({
-        path: `${shotDir}/desktop-login.png`,
-        fullPage: false,
+        path: `${shotDir}/09-desktop-login-nofooter.png`,
+        fullPage: true,
       });
 
+      // 10. Desktop Signup (No Footer)
+      await page.goto("/signup", { waitUntil: "networkidle" });
+      await page.waitForTimeout(400);
+      await page.screenshot({
+        path: `${shotDir}/10-desktop-signup-nofooter.png`,
+        fullPage: true,
+      });
+
+      // 11. Tablet Home (768x1024)
       await page.setViewportSize({ width: 768, height: 1024 });
       await page.goto("/", { waitUntil: "networkidle" });
+      await page.waitForTimeout(450);
       await page.screenshot({
-        path: `${shotDir}/tablet-home.png`,
+        path: `${shotDir}/11-tablet-home.png`,
         fullPage: false,
       });
 
+      // 12. Mobile Home Hero (390x844)
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto("/", { waitUntil: "networkidle" });
+      await page.waitForTimeout(450);
       await page.screenshot({
-        path: `${shotDir}/mobile-home.png`,
+        path: `${shotDir}/12-mobile-home-hero.png`,
         fullPage: false,
       });
     }

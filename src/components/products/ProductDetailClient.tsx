@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -28,6 +29,7 @@ import { formatPriceInPaise } from "@/lib/formatting/currency";
 import { useBasketStore } from "@/stores/basket-store";
 import { useWishlistStore } from "@/stores/wishlist-store";
 import { useHydrated } from "@/hooks/useHydrated";
+import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import type { Product, ProductVariant } from "@/types/catalogue";
 import { SmartProductImage } from "@/components/ui/SmartProductImage";
 import { ProductCard } from "./ProductCard";
@@ -56,6 +58,7 @@ export function ProductDetailClient({
   const [imageIndex, setImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [zoomOpen, setZoomOpen] = useState(false);
+  useBodyScrollLock(zoomOpen);
 
   const galleryRef = useRef<HTMLDivElement>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -677,8 +680,8 @@ export function ProductDetailClient({
         </section>
       )}
 
-      {/* Mobile Compact Sticky Bottom Purchase Bar */}
-      <div className="glass-surface-strong fixed inset-x-0 bottom-0 z-30 flex lg:hidden items-center justify-between gap-3 border-t border-[#102B21]/12 px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
+      {/* Mobile Compact Sticky Bottom Purchase Bar — Solid cream surface */}
+      <div className="fixed inset-x-0 bottom-0 z-30 flex lg:hidden items-center justify-between gap-3 border-t border-[#102B21]/12 bg-[#FFFDF6] px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(13,44,31,0.08)]">
         <div className="min-w-0">
           <p className="truncate font-mono text-[10.5px] uppercase tracking-[0.06em] text-[#465D50]">
             {selectedVariant.label}
@@ -698,79 +701,87 @@ export function ProductDetailClient({
         </button>
       </div>
 
-      {/* Image Zoom Dialog */}
-      <AnimatePresence>
-        {zoomOpen && activeImage && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${product.name} enlarged product image`}
-          >
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setZoomOpen(false)}
-              className="fixed inset-0 bg-[#0D2C1F]/70 backdrop-blur-sm"
-            />
-            <motion.div
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
-              transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
-              className="relative z-10 w-full max-w-[760px] rounded-[28px] bg-[#FFFFFF] p-4 sm:p-6 shadow-2xl"
-            >
-              <button
-                type="button"
-                onClick={() => setZoomOpen(false)}
-                aria-label="Close zoomed view"
-                className="absolute top-4 right-4 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF9EB] border border-[#102B21]/14 text-[#0D2C1F] cursor-pointer"
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
-
-              <div className="relative aspect-square w-full">
-                <SmartProductImage
-                  src={activeImage}
-                  alt={`${product.name} zoom view`}
-                  productName={product.name}
-                  family={product.family}
-                  sizes="(max-width: 768px) 92vw, 720px"
+      {/* Image Zoom Dialog — Portal over global backdrop */}
+      {hydrated &&
+        createPortal(
+          <AnimatePresence>
+            {zoomOpen && activeImage && (
+              <>
+                <motion.div
+                  key="zoom-backdrop"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onClick={() => setZoomOpen(false)}
+                  aria-hidden="true"
+                  className="fixed inset-0 z-[200] bg-[#071C14]/50 backdrop-blur-[6px]"
                 />
-              </div>
+                <div
+                  className="fixed inset-0 z-[220] flex items-center justify-center p-4 pointer-events-none"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={`${product.name} enlarged product image`}
+                >
+                  <motion.div
+                    initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+                    transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
+                    className="surface-opaque pointer-events-auto relative w-full max-w-[760px] rounded-[28px] bg-[#FFFFFF] p-4 sm:p-6 shadow-2xl"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setZoomOpen(false)}
+                      aria-label="Close zoomed view"
+                      className="absolute top-4 right-4 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF9EB] border border-[#102B21]/14 text-[#0D2C1F] cursor-pointer"
+                    >
+                      <X className="h-5 w-5" aria-hidden="true" />
+                    </button>
 
-              {images.length > 1 && (
-                <div className="mt-3 flex items-center justify-between px-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setImageIndex((i) => (i - 1 + images.length) % images.length)
-                    }
-                    className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[#102B21]/14 px-4 text-[13px] font-semibold text-[#0D2C1F] cursor-pointer"
-                  >
-                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                    Prev
-                  </button>
-                  <span className="font-mono text-[12px] text-[#465D50]">
-                    {safeImageIndex + 1} / {images.length}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setImageIndex((i) => (i + 1) % images.length)
-                    }
-                    className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[#102B21]/14 px-4 text-[13px] font-semibold text-[#0D2C1F] cursor-pointer"
-                  >
-                    Next
-                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
+                    <div className="relative aspect-square w-full">
+                      <SmartProductImage
+                        src={activeImage}
+                        alt={`${product.name} zoom view`}
+                        productName={product.name}
+                        family={product.family}
+                        sizes="(max-width: 768px) 92vw, 720px"
+                      />
+                    </div>
+
+                    {images.length > 1 && (
+                      <div className="mt-3 flex items-center justify-between px-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setImageIndex((i) => (i - 1 + images.length) % images.length)
+                          }
+                          className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[#102B21]/14 px-4 text-[13px] font-semibold text-[#0D2C1F] cursor-pointer"
+                        >
+                          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                          Prev
+                        </button>
+                        <span className="font-mono text-[12px] text-[#465D50]">
+                          {safeImageIndex + 1} / {images.length}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setImageIndex((i) => (i + 1) % images.length)
+                          }
+                          className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[#102B21]/14 px-4 text-[13px] font-semibold text-[#0D2C1F] cursor-pointer"
+                        >
+                          Next
+                          <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </div>
+                    )}
+                  </motion.div>
                 </div>
-              )}
-            </motion.div>
-          </div>
+              </>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </div>
   );
 }

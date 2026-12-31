@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, Undo2, X } from "lucide-react";
@@ -10,11 +11,15 @@ import {
   formatPriceInPaise,
 } from "@/lib/formatting/currency";
 import { useBasketStore } from "@/stores/basket-store";
+import { useHydrated } from "@/hooks/useHydrated";
+import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { SmartProductImage } from "@/components/ui/SmartProductImage";
 import { EDITORIAL_EASE } from "@/components/motion/MotionPrimitives";
 
 export function MiniBasketDrawer() {
   const prefersReducedMotion = useReducedMotion();
+  const hydrated = useHydrated();
+
   const items = useBasketStore((s) => s.items);
   const drawerOpen = useBasketStore((s) => s.drawerOpen);
   const lastRemoved = useBasketStore((s) => s.lastRemoved);
@@ -23,53 +28,98 @@ export function MiniBasketDrawer() {
   const removeItem = useBasketStore((s) => s.removeItem);
   const undoRemove = useBasketStore((s) => s.undoRemove);
 
+  const drawerRef = useRef<HTMLElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useBodyScrollLock(drawerOpen);
+
+  useEffect(() => {
+    if (drawerOpen) {
+      previousFocusRef.current = document.activeElement as HTMLElement | null;
+      const t = setTimeout(() => {
+        closeBtnRef.current?.focus();
+      }, 40);
+      return () => clearTimeout(t);
+    } else if (previousFocusRef.current) {
+      previousFocusRef.current.focus?.();
+      previousFocusRef.current = null;
+    }
+  }, [drawerOpen]);
+
   useEffect(() => {
     if (!drawerOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeDrawer();
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeDrawer();
+        return;
+      }
+      if (e.key === "Tab" && drawerRef.current) {
+        const focusable = drawerRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0]!;
+        const last = focusable[focusable.length - 1]!;
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [drawerOpen, closeDrawer]);
 
+  if (!hydrated) return null;
+
   const subtotal = calculateSubtotalInPaise(items);
   const totalCount = items.reduce((sum, i) => sum + i.quantity, 0);
 
-  return (
+  return createPortal(
     <AnimatePresence>
+      {/* Layer 1: Independent Blurred Backdrop */}
       {drawerOpen && (
-        <div
-          className="fixed inset-0 z-50 flex justify-end items-end sm:items-stretch"
+        <motion.div
+          key="basket-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.24 }}
+          onClick={closeDrawer}
+          aria-hidden="true"
+          className="fixed inset-0 z-[200] bg-[#071C14]/38 backdrop-blur-[6px]"
+        />
+      )}
+
+      {/* Layer 2: 100% Opaque Solid Cream Basket Panel */}
+      {drawerOpen && (
+        <motion.aside
+          key="basket-panel"
+          ref={drawerRef}
           role="dialog"
           aria-modal="true"
           aria-label="Shopping basket"
+          initial={
+            prefersReducedMotion
+              ? { opacity: 1 }
+              : { x: "100%" }
+          }
+          animate={{ x: 0 }}
+          exit={
+            prefersReducedMotion
+              ? { opacity: 0 }
+              : { x: "100%" }
+          }
+          transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
+          className="fixed inset-x-0 bottom-0 sm:inset-x-auto sm:top-0 sm:right-0 z-[210] flex h-[88dvh] sm:h-[100dvh] w-full sm:w-[min(460px,100vw)] flex-col rounded-t-[26px] sm:rounded-l-[26px] sm:rounded-tr-none bg-[#FFFDF6] opacity-100 border-t sm:border-t-0 sm:border-l border-[#0D2C1F]/10 shadow-[-20px_0_56px_rgba(13,44,31,0.18)]"
         >
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
-            onClick={closeDrawer}
-            className="fixed inset-0 bg-[#0D2C1F]/35 backdrop-blur-xs"
-          />
-
-          <motion.aside
-            initial={
-              prefersReducedMotion
-                ? { opacity: 0 }
-                : { x: "100%", opacity: 0.9 }
-            }
-            animate={{ x: 0, opacity: 1 }}
-            exit={
-              prefersReducedMotion
-                ? { opacity: 0 }
-                : { x: "100%", opacity: 0.9 }
-            }
-            transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
-            className="glass-surface-strong relative z-10 flex h-[86dvh] sm:h-full w-full sm:max-w-[440px] flex-col rounded-t-[28px] sm:rounded-l-[28px] sm:rounded-tr-none"
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between border-b border-[#102B21]/10 px-6 py-5">
+            {/* Opaque Basket Header */}
+            <div className="flex items-center justify-between border-b border-[#102B21]/10 bg-[#FFFDF6] px-6 py-5 rounded-t-[26px] sm:rounded-tl-[26px] sm:rounded-tr-none">
               <div className="flex items-center gap-2.5">
                 <ShoppingBag className="h-5 w-5 text-[#227351]" aria-hidden="true" />
                 <h2 className="font-serif text-[22px] font-medium text-[#0D2C1F]">
@@ -80,6 +130,7 @@ export function MiniBasketDrawer() {
                 </span>
               </div>
               <button
+                ref={closeBtnRef}
                 type="button"
                 onClick={closeDrawer}
                 aria-label="Close basket drawer"
@@ -89,9 +140,9 @@ export function MiniBasketDrawer() {
               </button>
             </div>
 
-            {/* Undo banner */}
+            {/* Undo Banner */}
             {lastRemoved && (
-              <div className="mx-5 mt-4 flex items-center justify-between gap-2 rounded-[14px] bg-[#DDE9DF]/85 px-4 py-2.5 text-[13px] text-[#0D2C1F]">
+              <div className="mx-5 mt-4 flex items-center justify-between gap-2 rounded-[14px] bg-[#DDE9DF] px-4 py-2.5 text-[13px] text-[#0D2C1F]">
                 <span className="truncate">
                   Removed {lastRemoved.item.productName}
                 </span>
@@ -106,23 +157,24 @@ export function MiniBasketDrawer() {
               </div>
             )}
 
-            {/* Items */}
-            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+            {/* Scrollable Basket Content */}
+            <div className="flex-1 overflow-y-auto bg-[#FFFDF6] px-5 py-4 space-y-3">
               {items.length === 0 ? (
-                <div className="flex h-full flex-col items-center justify-center py-12 text-center">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#DDE9DF]/65 text-[#227351]">
+                <div className="flex h-full flex-col items-center justify-center py-8 text-center">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#DDE9DF] text-[#227351]">
                     <ShoppingBag className="h-6 w-6" aria-hidden="true" />
                   </div>
-                  <p className="mt-4 font-serif text-[22px] text-[#0D2C1F]">
+                  <h3 className="mt-4 font-serif text-[24px] text-[#0D2C1F]">
                     Your basket is empty
-                  </p>
-                  <p className="mt-1.5 max-w-[260px] text-[14px] text-[#465D50]">
-                    Explore Windows, Office, Microsoft 365, and Server editions to add software here.
+                  </h3>
+                  <p className="mt-2 max-w-[270px] text-[14.5px] leading-[1.55] text-[#465D50]">
+                    Explore our software collection and add the editions you
+                    need.
                   </p>
                   <Link
                     href="/shop"
                     onClick={closeDrawer}
-                    className="btn-accent mt-5 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[14px] font-semibold"
+                    className="btn-accent mt-5 inline-flex min-h-[46px] items-center gap-2 rounded-full px-6 text-[14px] font-semibold"
                   >
                     Explore software
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -132,12 +184,12 @@ export function MiniBasketDrawer() {
                 items.map((item) => (
                   <div
                     key={item.variantId}
-                    className="flex gap-3.5 rounded-[18px] bg-[#FFFCF5]/88 border border-[#102B21]/10 p-3.5"
+                    className="flex gap-3.5 rounded-[18px] bg-[#F7F0DF]/70 border border-[#102B21]/10 p-3.5"
                   >
                     <Link
                       href={`/product/${item.productSlug}?variant=${item.variantId}`}
                       onClick={closeDrawer}
-                      className="relative h-20 w-20 shrink-0 overflow-hidden rounded-[12px] bg-[#FFF9EB] border border-[#102B21]/8"
+                      className="relative h-20 w-20 shrink-0 overflow-hidden rounded-[12px] bg-[#FFFFFF] border border-[#102B21]/8"
                     >
                       <SmartProductImage
                         src={item.thumbnail}
@@ -154,7 +206,7 @@ export function MiniBasketDrawer() {
                         <Link
                           href={`/product/${item.productSlug}?variant=${item.variantId}`}
                           onClick={closeDrawer}
-                          className="truncate font-sans text-[14px] font-bold text-[#0D2C1F] hover:text-[#227351]"
+                          className="truncate font-sans text-[14.5px] font-bold text-[#0D2C1F] hover:text-[#227351]"
                         >
                           {item.productName}
                         </Link>
@@ -173,7 +225,7 @@ export function MiniBasketDrawer() {
                       </p>
 
                       <div className="mt-2.5 flex items-center justify-between gap-2">
-                        <div className="inline-flex items-center rounded-full border border-[#102B21]/14 bg-[#FFF9EB]">
+                        <div className="inline-flex items-center rounded-full border border-[#102B21]/14 bg-[#FFFDF6]">
                           <button
                             type="button"
                             onClick={() =>
@@ -199,7 +251,7 @@ export function MiniBasketDrawer() {
                           </button>
                         </div>
 
-                        <p className="text-[14px] font-bold text-[#102B21]">
+                        <p className="text-[14.5px] font-bold text-[#102B21]">
                           {item.unitPriceInPaise !== null
                             ? formatPriceInPaise(
                                 item.unitPriceInPaise * item.quantity
@@ -213,9 +265,9 @@ export function MiniBasketDrawer() {
               )}
             </div>
 
-            {/* Footer */}
+            {/* Opaque Basket Footer */}
             {items.length > 0 && (
-              <div className="border-t border-[#102B21]/10 px-6 pt-4 pb-[calc(20px+env(safe-area-inset-bottom))] space-y-3 bg-[#FFFCF5]/70">
+              <div className="border-t border-[#102B21]/10 bg-[#F7F0DF]/70 px-6 pt-4 pb-[calc(20px+env(safe-area-inset-bottom))] space-y-3 sm:rounded-bl-[26px]">
                 <div className="flex items-baseline justify-between">
                   <div>
                     <span className="text-[14px] font-medium text-[#465D50]">
@@ -238,7 +290,7 @@ export function MiniBasketDrawer() {
                   <Link
                     href="/cart"
                     onClick={closeDrawer}
-                    className="flex min-h-[44px] items-center justify-center rounded-full border border-[#102B21]/18 bg-[#FFFCF5] px-4 text-[14px] font-semibold text-[#0D2C1F] hover:border-[#227351] transition-colors"
+                    className="flex min-h-[44px] items-center justify-center rounded-full border border-[#102B21]/18 bg-[#FFFDF6] px-4 text-[14px] font-semibold text-[#0D2C1F] hover:border-[#227351] transition-colors"
                   >
                     View basket
                   </Link>
@@ -247,7 +299,7 @@ export function MiniBasketDrawer() {
                     onClick={closeDrawer}
                     className="btn-accent flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-4 text-[14px] font-semibold"
                   >
-                    Proceed to checkout
+                    Checkout
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 </div>
@@ -261,9 +313,9 @@ export function MiniBasketDrawer() {
                 </button>
               </div>
             )}
-          </motion.aside>
-        </div>
+        </motion.aside>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

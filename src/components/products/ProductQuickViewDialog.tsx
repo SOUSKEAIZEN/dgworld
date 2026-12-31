@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Heart, ShoppingBag, X } from "lucide-react";
@@ -12,6 +13,7 @@ import { formatPriceInPaise } from "@/lib/formatting/currency";
 import { useBasketStore } from "@/stores/basket-store";
 import { useWishlistStore } from "@/stores/wishlist-store";
 import { useHydrated } from "@/hooks/useHydrated";
+import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import type { Product, ProductVariant } from "@/types/catalogue";
 import { SmartProductImage } from "@/components/ui/SmartProductImage";
 import { EDITORIAL_EASE } from "@/components/motion/MotionPrimitives";
@@ -36,6 +38,8 @@ export function ProductQuickViewDialog({
     product.variants.find((v) => v.id === selectedVariantId) ?? initialVariant;
   const imageBoxRef = useRef<HTMLDivElement>(null);
 
+  useBodyScrollLock(open);
+
   const addItem = useBasketStore((s) => s.addItem);
   const toggleWishlist = useWishlistStore((s) => s.toggleItem);
   const wishlistHas = useWishlistStore((s) => s.hasVariant);
@@ -57,9 +61,11 @@ export function ProductQuickViewDialog({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
+  if (!hydrated) return null;
+
   const effectivePrice = getEffectivePriceInPaise(selectedVariant);
   const canBuy = isVariantPurchasable(selectedVariant);
-  const isSaved = hydrated ? wishlistHas(selectedVariant.id) : false;
+  const isSaved = wishlistHas(selectedVariant.id);
 
   const handleAdd = () => {
     if (!canBuy) return;
@@ -95,11 +101,11 @@ export function ProductQuickViewDialog({
     handleClose();
   };
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-[220] flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label={`Quick view: ${product.name}`}
@@ -110,7 +116,7 @@ export function ProductQuickViewDialog({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={handleClose}
-            className="fixed inset-0 bg-[#0D2C1F]/40 backdrop-blur-xs"
+            className="fixed inset-0 z-[200] bg-[#071C14]/38 backdrop-blur-[6px]"
           />
 
           <motion.div
@@ -125,14 +131,14 @@ export function ProductQuickViewDialog({
                 ? { opacity: 0 }
                 : { opacity: 0, scale: 0.98, y: 6 }
             }
-            transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
-            className="glass-surface-strong relative z-10 max-h-[90dvh] w-full max-w-[820px] overflow-y-auto rounded-[28px] p-5 sm:p-8"
+            transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
+            className="surface-opaque relative z-[220] max-h-[90dvh] w-full max-w-[820px] overflow-y-auto rounded-[28px] p-5 sm:p-8"
           >
             <button
               type="button"
               onClick={handleClose}
               aria-label="Close quick view"
-              className="absolute top-4 right-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#FFFCF5]/80 text-[#102B21] hover:bg-[#FFFFFF] cursor-pointer"
+              className="absolute top-4 right-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#F7F0DF] text-[#102B21] hover:bg-[#ECE3CE] cursor-pointer"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -140,7 +146,7 @@ export function ProductQuickViewDialog({
             <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
               <div
                 ref={imageBoxRef}
-                className="md:col-span-5 relative aspect-square overflow-hidden rounded-[20px] bg-[#FFFCF5] border border-[#102B21]/10"
+                className="md:col-span-5 relative aspect-square overflow-hidden rounded-[20px] bg-[#FFFFFF] border border-[#102B21]/10"
               >
                 <SmartProductImage
                   src={selectedVariant.thumbnail}
@@ -172,7 +178,6 @@ export function ProductQuickViewDialog({
                     {product.shortDescription}
                   </p>
 
-                  {/* Variant Selector */}
                   {product.variants.length > 1 && (
                     <div className="mt-4">
                       <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#536358] mb-2">
@@ -189,7 +194,7 @@ export function ProductQuickViewDialog({
                               className={`rounded-full px-3 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer ${
                                 active
                                   ? "bg-[#F27949] text-[#0D2C1F] shadow-xs"
-                                  : "bg-[#FFFCF5] border border-[#102B21]/14 text-[#102B21] hover:border-[#227351]"
+                                  : "bg-[#F7F0DF] border border-[#102B21]/14 text-[#102B21] hover:border-[#227351]"
                               }`}
                             >
                               {v.label}
@@ -200,7 +205,7 @@ export function ProductQuickViewDialog({
                     </div>
                   )}
 
-                  <div className="mt-4 grid grid-cols-2 gap-2 rounded-[14px] bg-[#F7F0DF]/75 p-3 text-[12px]">
+                  <div className="mt-4 grid grid-cols-2 gap-2 rounded-[14px] bg-[#F7F0DF] p-3 text-[12px]">
                     <div>
                       <span className="block font-mono text-[10px] uppercase tracking-[0.06em] text-[#536358]">
                         Platform
@@ -246,7 +251,7 @@ export function ProductQuickViewDialog({
                     className={`inline-flex h-[46px] w-[46px] items-center justify-center rounded-full border transition-colors cursor-pointer ${
                       isSaved
                         ? "border-[#227351] bg-[#DDE9DF] text-[#0D2C1F]"
-                        : "border-[#102B21]/15 bg-[#FFFCF5] text-[#102B21] hover:border-[#227351]"
+                        : "border-[#102B21]/15 bg-[#F7F0DF] text-[#102B21] hover:border-[#227351]"
                     }`}
                   >
                     <Heart
@@ -258,7 +263,7 @@ export function ProductQuickViewDialog({
                   <Link
                     href={`/product/${product.slug}?variant=${selectedVariant.id}`}
                     onClick={handleClose}
-                    className="inline-flex min-h-[46px] items-center gap-1.5 rounded-full border border-[#102B21]/16 bg-[#FFFCF5] px-4 text-[13px] font-semibold text-[#0D2C1F] hover:border-[#227351]"
+                    className="inline-flex min-h-[46px] items-center gap-1.5 rounded-full border border-[#102B21]/16 bg-[#F7F0DF] px-4 text-[13px] font-semibold text-[#0D2C1F] hover:border-[#227351]"
                   >
                     Full details
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -269,6 +274,7 @@ export function ProductQuickViewDialog({
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

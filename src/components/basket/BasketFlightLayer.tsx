@@ -47,7 +47,7 @@ function FlyingThumb({
         width: event.startWidth,
         height: event.startHeight,
       }}
-      className="pointer-events-none fixed top-0 left-0 z-50 overflow-hidden rounded-[14px] bg-[#FFFCF5] border border-[#227351]/30 shadow-lg"
+      className="pointer-events-none fixed top-0 left-0 z-[300] overflow-hidden rounded-[14px] bg-[#FFFDF6] border border-[#227351]/30 shadow-lg"
     >
       {event.imageSrc ? (
         // eslint-disable-next-line @next/next/no-img-element

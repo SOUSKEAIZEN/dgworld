@@ -100,8 +100,8 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
   };
 
   return (
-    <div className="dg-container py-6 sm:py-12">
-      <div className="glass-surface-strong mx-auto max-w-[1060px] overflow-hidden rounded-[34px]">
+    <div className="dg-container py-2 sm:py-4">
+      <div className="surface-opaque mx-auto max-w-[1040px] overflow-hidden rounded-[32px]">
         <div className="grid grid-cols-1 lg:grid-cols-12">
           {/* LEFT PANEL: Rich Emerald Editorial Showcase */}
           <div className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0D2C1F] via-[#143D2C] to-[#227351] p-6 sm:p-10 text-[#FFF9EB] lg:col-span-5">
@@ -165,8 +165,8 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
             </div>
           </div>
 
-          {/* RIGHT PANEL: Warm Cream Glass Form */}
-          <div className="flex flex-col justify-between bg-[#FFFCF5]/80 p-6 sm:p-10 lg:col-span-7">
+          {/* RIGHT PANEL: Opaque Warm Cream Form */}
+          <div className="flex flex-col justify-between bg-[#FFFDF6] p-6 sm:p-9 lg:col-span-7">
             <div>
               {/* Mode Toggle Pills */}
               <div className="inline-flex rounded-full bg-[#F7F0DF] p-1 border border-[#102B21]/10">

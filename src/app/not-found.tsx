@@ -4,7 +4,7 @@ import { ArrowRight, Compass } from "lucide-react";
 export default function NotFoundPage() {
   return (
     <div className="dg-container py-16 sm:py-24">
-      <div className="glass-surface-strong mx-auto max-w-[640px] rounded-[32px] p-8 sm:p-12 text-center">
+      <div className="surface-opaque mx-auto max-w-[640px] rounded-[32px] p-8 sm:p-12 text-center shadow-[0_18px_50px_rgba(13,44,31,0.08)]">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#DDE9DF] text-[#227351]">
           <Compass className="h-6 w-6" aria-hidden="true" />
         </div>

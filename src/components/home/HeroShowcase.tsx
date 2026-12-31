@@ -6,7 +6,6 @@ import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
   ArrowUpRight,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Pause,
@@ -31,7 +30,6 @@ export function HeroShowcase({ heroProducts }: HeroShowcaseProps) {
   const [paused, setPaused] = useState(false);
   const [hoveredOrFocused, setHoveredOrFocused] = useState(false);
   const [inViewport, setInViewport] = useState(true);
-  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
 
   const containerRef = useRef<HTMLDivElement>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -52,7 +50,6 @@ export function HeroShowcase({ heroProducts }: HeroShowcaseProps) {
     setActiveIdx((i) => (i - 1 + count) % count);
   }, [count]);
 
-  // Pause autoplay when hero leaves viewport or tab becomes hidden
   useEffect(() => {
     const el = containerRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
@@ -67,7 +64,13 @@ export function HeroShowcase({ heroProducts }: HeroShowcaseProps) {
   }, []);
 
   useEffect(() => {
-    if (prefersReducedMotion || paused || hoveredOrFocused || !inViewport || count <= 1) {
+    if (
+      prefersReducedMotion ||
+      paused ||
+      hoveredOrFocused ||
+      !inViewport ||
+      count <= 1
+    ) {
       return;
     }
     const timer = setInterval(() => {
@@ -77,19 +80,6 @@ export function HeroShowcase({ heroProducts }: HeroShowcaseProps) {
     }, 8000);
     return () => clearInterval(timer);
   }, [prefersReducedMotion, paused, hoveredOrFocused, inViewport, count, goNext]);
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (prefersReducedMotion || e.pointerType !== "mouse") return;
-    const box = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - box.left) / box.width - 0.5;
-    const ny = (e.clientY - box.top) / box.height - 0.5;
-    setTilt({
-      rotateX: Number((-ny * 5).toFixed(2)),
-      rotateY: Number((nx * 5.5).toFixed(2)),
-    });
-  };
-
-  const resetTilt = () => setTilt({ rotateX: 0, rotateY: 0 });
 
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     const t = e.touches[0];
@@ -114,22 +104,21 @@ export function HeroShowcase({ heroProducts }: HeroShowcaseProps) {
     <section
       ref={containerRef}
       aria-label="Featured software showcase"
-      className="relative overflow-hidden pt-5 pb-12 sm:pt-8 sm:pb-16 lg:pt-10 lg:pb-24"
+      className="relative overflow-hidden pt-4 pb-10 sm:pt-6 sm:pb-12 lg:py-8"
     >
-      {/* Subtle desktop-only ambient CSS sage/cream orbs (max 4, never orange) */}
+      {/* Restrained desktop ambient radial glow (never orange) */}
       <div
         aria-hidden="true"
         className="pointer-events-none hidden lg:block absolute inset-0 -z-10"
       >
-        <div className="ambient-orb absolute top-10 right-[14%] h-72 w-72 rounded-full bg-[#97CFB8]/22 blur-3xl" />
-        <div className="ambient-orb absolute bottom-8 left-[6%] h-64 w-64 rounded-full bg-[#ECE3CE]/55 blur-3xl" />
+        <div className="ambient-orb absolute top-4 right-[12%] h-64 w-64 rounded-full bg-[#97CFB8]/20 blur-3xl" />
       </div>
 
       <div className="dg-container">
-        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-10">
-          {/* LEFT COLUMN (~48% -> 6 cols on lg/xl, tuned cleanly) */}
-          <div className="lg:col-span-6 lg:pt-8 space-y-5 sm:space-y-6">
-            <span className="mono-eyebrow inline-flex items-center gap-2 rounded-full bg-[#DDE9DF]/70 px-3.5 py-1.5 text-[#0D2C1F]">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-14">
+          {/* LEFT COLUMN (48% Editorial Content) */}
+          <div className="space-y-4 sm:space-y-5">
+            <span className="mono-eyebrow inline-flex items-center rounded-full bg-[#DDE9DF]/75 px-3.5 py-1.5 text-[#0D2C1F]">
               SOFTWARE COLLECTION
             </span>
 
@@ -141,13 +130,12 @@ export function HeroShowcase({ heroProducts }: HeroShowcaseProps) {
               </em>
             </h1>
 
-            <p className="max-w-[500px] text-[16px] sm:text-[18px] leading-[1.6] text-[#465D50]">
-              Discover software for work, productivity, and everything in
-              between. Compare retail boxes, OEM packs, and digital editions to
-              find the right fit for your device.
+            <p className="max-w-[500px] text-[16px] sm:text-[17.5px] leading-[1.6] text-[#465D50]">
+              Explore Windows, Microsoft Office and server solutions. Compare
+              editions and find the right software for your device.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-1">
+            <div className="flex flex-wrap items-center gap-4 pt-2">
               <Link
                 href="/shop"
                 className="btn-accent inline-flex min-h-[50px] items-center gap-2 rounded-full px-7 text-[15px] font-semibold"
@@ -158,7 +146,7 @@ export function HeroShowcase({ heroProducts }: HeroShowcaseProps) {
 
               <a
                 href="#shop-by-category"
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-full px-4 text-[15px] font-semibold text-[#102B21] hover:text-[#227351] transition-colors"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-full px-4 text-[15px] font-semibold text-[#102B21] hover:text-[#227351] transition-colors"
               >
                 Browse categories
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -166,174 +154,140 @@ export function HeroShowcase({ heroProducts }: HeroShowcaseProps) {
             </div>
           </div>
 
-          {/* RIGHT COLUMN (~52% -> 6 cols): Layered Glass 2.5D Product Showcase */}
+          {/* RIGHT COLUMN (52% Bounded Visual Stage + Compact Controls) */}
           <div
-            className="lg:col-span-6"
+            className="flex flex-col items-center"
             onMouseEnter={() => setHoveredOrFocused(true)}
-            onMouseLeave={() => {
-              setHoveredOrFocused(false);
-              resetTilt();
-            }}
+            onMouseLeave={() => setHoveredOrFocused(false)}
             onFocusCapture={() => setHoveredOrFocused(true)}
             onBlurCapture={() => setHoveredOrFocused(false)}
           >
+            {/* Bounded Product Stage: all cards live in the same CSS Grid cell */}
             <div
-              onPointerMove={handlePointerMove}
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
-              style={
-                prefersReducedMotion
-                  ? undefined
-                  : {
-                      transform: `perspective(1100px) rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`,
-                      transition: "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)",
-                    }
-              }
-              className="relative mx-auto max-w-[540px] pt-3 pb-6"
+              className="hero-stage"
             >
-              {/* Supporting offset background cards */}
+              {/* Left Supporting Card (Opaque, artwork only, non-interactive) */}
               <div
                 aria-hidden="true"
-                className="hidden sm:flex glass-surface absolute top-7 -left-4 lg:-left-7 h-[300px] w-[205px] -rotate-6 flex-col justify-between rounded-[26px] p-4 opacity-85"
+                className="hero-stage-layer pointer-events-none hidden sm:flex items-center justify-center z-10"
+                style={{
+                  transform: "translateX(-22%) rotate(-7deg) scale(0.86)",
+                }}
               >
-                <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#465D50]">
-                  {prevProduct.family}
-                </span>
-                <div className="relative mx-auto h-36 w-36">
-                  <SmartProductImage
-                    src={getDefaultVariant(prevProduct).thumbnail}
-                    alt=""
-                    productName={prevProduct.name}
-                    family={prevProduct.family}
-                    sizes="160px"
-                  />
+                <div className="w-[260px] md:w-[290px] rounded-[24px] border border-[#102B21]/10 bg-[#F7F0DF] p-5 shadow-[0_14px_34px_rgba(13,44,31,0.08)]">
+                  <div className="relative h-[220px] md:h-[250px] w-full overflow-hidden rounded-[16px] bg-[#FFFEFA]">
+                    <SmartProductImage
+                      src={getDefaultVariant(prevProduct).thumbnail}
+                      alt=""
+                      productName={prevProduct.name}
+                      family={prevProduct.family}
+                      sizes="240px"
+                    />
+                  </div>
                 </div>
-                <span className="truncate text-[12px] font-semibold text-[#102B21]">
-                  {prevProduct.name}
-                </span>
               </div>
 
+              {/* Right Supporting Card (Opaque, artwork only, non-interactive) */}
               <div
                 aria-hidden="true"
-                className="hidden sm:flex glass-surface absolute top-9 -right-4 lg:-right-7 h-[300px] w-[205px] rotate-6 flex-col justify-between rounded-[26px] p-4 opacity-85"
+                className="hero-stage-layer pointer-events-none hidden sm:flex items-center justify-center z-20"
+                style={{
+                  transform: "translateX(22%) rotate(7deg) scale(0.86)",
+                }}
               >
-                <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#465D50]">
-                  {nextProduct.family}
-                </span>
-                <div className="relative mx-auto h-36 w-36">
-                  <SmartProductImage
-                    src={getDefaultVariant(nextProduct).thumbnail}
-                    alt=""
-                    productName={nextProduct.name}
-                    family={nextProduct.family}
-                    sizes="160px"
-                  />
+                <div className="w-[260px] md:w-[290px] rounded-[24px] border border-[#102B21]/10 bg-[#F7F0DF] p-5 shadow-[0_14px_34px_rgba(13,44,31,0.08)]">
+                  <div className="relative h-[220px] md:h-[250px] w-full overflow-hidden rounded-[16px] bg-[#FFFEFA]">
+                    <SmartProductImage
+                      src={getDefaultVariant(nextProduct).thumbnail}
+                      alt=""
+                      productName={nextProduct.name}
+                      family={nextProduct.family}
+                      sizes="240px"
+                    />
+                  </div>
                 </div>
-                <span className="truncate text-[12px] font-semibold text-[#102B21]">
-                  {nextProduct.name}
-                </span>
               </div>
 
-              {/* Active Dominant Translucent Showcase Frame */}
-              <motion.div
-                key={activeProduct.id}
-                initial={
-                  prefersReducedMotion
-                    ? { opacity: 1 }
-                    : { opacity: 0.5, scale: 0.985 }
-                }
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.36, ease: EDITORIAL_EASE }}
-                className="glass-surface-strong relative z-10 mx-auto w-full max-w-[390px] rounded-[30px] p-5 sm:p-6"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.09em] text-[#227351]">
-                    {activeProduct.family}
-                  </span>
-                  <span className="rounded-full bg-[#DDE9DF]/85 px-2.5 py-0.5 font-mono text-[10.5px] font-medium text-[#0D2C1F]">
-                    {activeVariant.licenceType}
-                  </span>
-                </div>
-
-                <Link
-                  href={`/product/${activeProduct.slug}?variant=${activeVariant.id}`}
-                  className="mt-3 block relative aspect-square w-full overflow-hidden rounded-[20px] bg-[#FFFFFF] border border-[#102B21]/8"
+              {/* Active Dominant Card (Opaque Warm Ivory Surface, z-30) */}
+              <div className="hero-stage-layer z-30 flex items-center justify-center w-full">
+                <motion.div
+                  key={activeProduct.id}
+                  initial={
+                    prefersReducedMotion
+                      ? { opacity: 1 }
+                      : { opacity: 0.7, scale: 0.97 }
+                  }
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.38, ease: EDITORIAL_EASE }}
+                  className="w-[min(340px,100%)] sm:w-[360px] rounded-[26px] border border-[#102B21]/10 bg-[#FFFDF6] p-4 sm:p-5 shadow-[0_20px_50px_rgba(13,44,31,0.12)]"
                 >
-                  <SmartProductImage
-                    src={activeVariant.thumbnail}
-                    alt={`${activeProduct.name} — ${activeVariant.label}`}
-                    productName={activeProduct.name}
-                    family={activeProduct.family}
-                    edition={activeVariant.label}
-                    sizes="(max-width: 640px) 84vw, 360px"
-                    priority
-                  />
-                </Link>
-
-                <div className="mt-4 flex items-end justify-between gap-3">
-                  <div className="min-w-0">
-                    <Link
-                      href={`/product/${activeProduct.slug}?variant=${activeVariant.id}`}
-                      className="block truncate font-serif text-[22px] font-medium leading-tight text-[#0D2C1F] hover:text-[#227351] transition-colors"
-                    >
-                      {activeProduct.name}
-                    </Link>
-                    <p className="mt-0.5 truncate text-[13px] text-[#465D50]">
-                      {activeVariant.label} · {formatPriceInPaise(activePrice)}
-                    </p>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10.5px] uppercase tracking-[0.09em] text-[#227351]">
+                      FEATURED SOFTWARE
+                    </span>
+                    <span className="rounded-full bg-[#DDE9DF]/85 px-2.5 py-0.5 font-mono text-[10.5px] font-medium text-[#0D2C1F]">
+                      {activeVariant.licenceType}
+                    </span>
                   </div>
 
                   <Link
                     href={`/product/${activeProduct.slug}?variant=${activeVariant.id}`}
-                    aria-label={`Inspect ${activeProduct.name}`}
-                    className="btn-accent shrink-0 inline-flex h-10 w-10 items-center justify-center rounded-full"
+                    className="mt-2.5 relative block h-[185px] sm:h-[215px] w-full overflow-hidden rounded-[18px] bg-[#FFFFFF] border border-[#102B21]/6"
                   >
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    <SmartProductImage
+                      src={activeVariant.thumbnail}
+                      alt={`${activeProduct.name} — ${activeVariant.label}`}
+                      productName={activeProduct.name}
+                      family={activeProduct.family}
+                      edition={activeVariant.label}
+                      sizes="(max-width: 640px) 84vw, 340px"
+                      priority
+                    />
                   </Link>
-                </div>
-              </motion.div>
 
-              {/* Floating Translucent Pill overlapping lower-left (from Design Direction screenshot) */}
-              <a
-                href="#software-finder"
-                className="glass-surface-strong relative sm:absolute sm:-bottom-1 sm:left-4 z-20 mt-4 sm:mt-0 inline-flex items-center gap-3 rounded-full px-4 py-2.5 hover:border-[#227351]/40 transition-colors"
-              >
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#227351] text-[#FFF9EB]">
-                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <span className="text-left">
-                  <span className="block text-[13px] font-bold leading-tight text-[#0D2C1F]">
-                    Find your fit
-                  </span>
-                  <span className="block text-[11.5px] text-[#465D50]">
-                    Compare editions
-                  </span>
-                </span>
-              </a>
+                  <div className="mt-3.5 flex items-end justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <Link
+                        href={`/product/${activeProduct.slug}?variant=${activeVariant.id}`}
+                        className="block font-serif text-[21px] sm:text-[23px] font-medium leading-[1.15] text-[#0D2C1F] hover:text-[#227351] transition-colors"
+                      >
+                        {activeProduct.name}
+                      </Link>
+                      <p className="mt-1 text-[13px] text-[#465D50]">
+                        {activeVariant.label} · {formatPriceInPaise(activePrice)}
+                      </p>
+                    </div>
+
+                    <Link
+                      href={`/product/${activeProduct.slug}?variant=${activeVariant.id}`}
+                      aria-label={`Inspect ${activeProduct.name}`}
+                      className="btn-accent shrink-0 inline-flex h-10 w-10 items-center justify-center rounded-full"
+                    >
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </motion.div>
+              </div>
             </div>
 
-            {/* Restrained Showcase Controls (Prev / Progress / Pause / Next) */}
-            <div className="mx-auto mt-2 flex max-w-[390px] items-center justify-between gap-3 px-2">
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={goPrev}
-                  aria-label="Previous featured product"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#102B21]/14 bg-[#FFFCF5]/90 text-[#102B21] hover:border-[#227351] cursor-pointer"
-                >
-                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={goNext}
-                  aria-label="Next featured product"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#102B21]/14 bg-[#FFFCF5]/90 text-[#102B21] hover:border-[#227351] cursor-pointer"
-                >
-                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
+            {/* Compact Carousel Controls directly beneath product stage */}
+            <div className="mt-4 flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label="Previous featured product"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#102B21]/14 bg-[#FFFDF6] text-[#102B21] hover:border-[#227351] cursor-pointer"
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
 
-              <div className="flex items-center gap-2" role="tablist" aria-label="Showcase slides">
+              <div
+                className="flex items-center gap-2 px-1"
+                role="tablist"
+                aria-label="Showcase slides"
+              >
                 {heroProducts.map((p, idx) => {
                   const selected = idx === activeIdx;
                   return (
@@ -347,7 +301,7 @@ export function HeroShowcase({ heroProducts }: HeroShowcaseProps) {
                       className={`h-2 rounded-full transition-all cursor-pointer ${
                         selected
                           ? "w-7 bg-[#227351]"
-                          : "w-2 bg-[#102B21]/20 hover:bg-[#102B21]/40"
+                          : "w-2 bg-[#102B21]/22 hover:bg-[#102B21]/45"
                       }`}
                     />
                   );
@@ -356,9 +310,22 @@ export function HeroShowcase({ heroProducts }: HeroShowcaseProps) {
 
               <button
                 type="button"
+                onClick={goNext}
+                aria-label="Next featured product"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#102B21]/14 bg-[#FFFDF6] text-[#102B21] hover:border-[#227351] cursor-pointer"
+              >
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setPaused((p) => !p)}
-                aria-label={paused ? "Resume showcase rotation" : "Pause showcase rotation"}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#102B21]/14 bg-[#FFFCF5]/90 text-[#465D50] hover:border-[#227351] hover:text-[#102B21] cursor-pointer"
+                aria-label={
+                  paused
+                    ? "Resume showcase rotation"
+                    : "Pause showcase rotation"
+                }
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#102B21]/14 bg-[#FFFDF6] text-[#465D50] hover:border-[#227351] hover:text-[#102B21] cursor-pointer"
               >
                 {paused ? (
                   <Play className="h-3.5 w-3.5" aria-hidden="true" />
