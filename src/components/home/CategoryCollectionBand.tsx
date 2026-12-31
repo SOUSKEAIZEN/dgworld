@@ -24,7 +24,7 @@ export function CategoryCollectionBand({
   if (products.length === 0) return null;
 
   return (
-    <section className="py-12 sm:py-16 lg:py-20">
+    <section className="below-fold-section py-12 sm:py-16 lg:py-20">
       <div className="dg-container">
         <RevealSection>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

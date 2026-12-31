@@ -1,22 +1,26 @@
 "use client";
 
 import { useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
 import { Eye, Heart, ShoppingBag } from "lucide-react";
 import {
   getDefaultVariant,
   getEffectivePriceInPaise,
   isVariantPurchasable,
-} from "@/lib/catalogue/catalogue-helpers";
+} from "@/lib/catalogue/product-utils";
 import { formatPriceInPaise } from "@/lib/formatting/currency";
 import { useBasketStore } from "@/stores/basket-store";
 import { useWishlistStore } from "@/stores/wishlist-store";
 import { useHydrated } from "@/hooks/useHydrated";
 import type { Product, ProductVariant } from "@/types/catalogue";
 import { SmartProductImage } from "@/components/ui/SmartProductImage";
-import { SPRING_TACTILE } from "@/components/motion/MotionPrimitives";
-import { ProductQuickViewDialog } from "./ProductQuickViewDialog";
+
+const LazyQuickViewDialog = dynamic(
+  () =>
+    import("./ProductQuickViewDialog").then((m) => m.ProductQuickViewDialog),
+  { ssr: false }
+);
 
 interface ProductCardProps {
   product: Product;
@@ -29,17 +33,17 @@ export function ProductCard({
   variant,
   priorityImage = false,
 }: ProductCardProps) {
-  const prefersReducedMotion = useReducedMotion();
   const hydrated = useHydrated();
   const activeVariant = variant ?? getDefaultVariant(product);
   const [quickViewOpen, setQuickViewOpen] = useState(false);
+  const [quickViewLoaded, setQuickViewLoaded] = useState(false);
 
   const imageContainerRef = useRef<HTMLDivElement>(null);
   const addItem = useBasketStore((s) => s.addItem);
   const toggleWishlist = useWishlistStore((s) => s.toggleItem);
-  const wishlistHas = useWishlistStore((s) => s.hasVariant);
-
-  const isSaved = hydrated ? wishlistHas(activeVariant.id) : false;
+  const isSaved = useWishlistStore((s) =>
+    hydrated ? s.items.some((i) => i.variantId === activeVariant.id) : false
+  );
   const price = getEffectivePriceInPaise(activeVariant);
   const canBuy = isVariantPurchasable(activeVariant);
   const productHref = `/product/${product.slug}?variant=${activeVariant.id}`;
@@ -92,6 +96,7 @@ export function ProductCard({
   const handleQuickView = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.stopPropagation();
+    setQuickViewLoaded(true);
     setQuickViewOpen(true);
   };
 
@@ -105,6 +110,7 @@ export function ProductCard({
         >
           <Link
             href={productHref}
+            prefetch={false}
             aria-label={`View ${product.name}`}
             className="block h-full w-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
           >
@@ -130,18 +136,16 @@ export function ProductCard({
               <Eye className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <motion.button
+            <button
               type="button"
               onClick={handleWishlist}
-              whileTap={prefersReducedMotion ? undefined : { scale: 0.88 }}
-              transition={SPRING_TACTILE}
               aria-label={
                 isSaved
                   ? `Remove ${product.name} from wishlist`
                   : `Add ${product.name} to wishlist`
               }
               aria-pressed={isSaved}
-              className={`inline-flex h-9 w-9 items-center justify-center rounded-full border shadow-xs transition-colors cursor-pointer ${
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-full border shadow-xs transition-all duration-150 active:scale-[0.88] cursor-pointer ${
                 isSaved
                   ? "border-[#227351] bg-[#DDE9DF] text-[#0D2C1F]"
                   : "border-[#102B21]/12 bg-[#FFFCF5]/92 text-[#102B21] hover:border-[#227351]"
@@ -153,7 +157,7 @@ export function ProductCard({
                 }`}
                 aria-hidden="true"
               />
-            </motion.button>
+            </button>
           </div>
         </div>
 
@@ -171,7 +175,7 @@ export function ProductCard({
               )}
             </div>
 
-            <Link href={productHref} className="mt-1 block">
+            <Link href={productHref} prefetch={false} className="mt-1 block">
               <h3 className="font-sans text-[16px] sm:text-[17px] font-bold leading-[1.3] text-[#0D2C1F] group-hover:text-[#227351] transition-colors line-clamp-2">
                 {product.name}
               </h3>
@@ -205,6 +209,7 @@ export function ProductCard({
             ) : (
               <Link
                 href={productHref}
+                prefetch={false}
                 className="flex min-h-[42px] w-full items-center justify-center rounded-full border border-[#102B21]/15 bg-[#F7F0DF] px-4 text-[13.5px] font-semibold text-[#0D2C1F] hover:border-[#227351] transition-colors"
               >
                 Select options
@@ -214,12 +219,14 @@ export function ProductCard({
         </div>
       </article>
 
-      <ProductQuickViewDialog
-        product={product}
-        initialVariant={activeVariant}
-        open={quickViewOpen}
-        onClose={() => setQuickViewOpen(false)}
-      />
+      {quickViewLoaded && (
+        <LazyQuickViewDialog
+          product={product}
+          initialVariant={activeVariant}
+          open={quickViewOpen}
+          onClose={() => setQuickViewOpen(false)}
+        />
+      )}
     </>
   );
 }

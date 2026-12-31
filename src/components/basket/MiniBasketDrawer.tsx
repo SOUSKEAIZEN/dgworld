@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, Undo2, X } from "lucide-react";
 import { featureFlags } from "@/config/features";
 import {
@@ -84,7 +84,7 @@ export function MiniBasketDrawer() {
     <AnimatePresence>
       {/* Layer 1: Independent Blurred Backdrop */}
       {drawerOpen && (
-        <motion.div
+        <m.div
           key="basket-backdrop"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -98,7 +98,7 @@ export function MiniBasketDrawer() {
 
       {/* Layer 2: 100% Opaque Solid Cream Basket Panel */}
       {drawerOpen && (
-        <motion.aside
+        <m.aside
           key="basket-panel"
           ref={drawerRef}
           role="dialog"
@@ -313,7 +313,7 @@ export function MiniBasketDrawer() {
                 </button>
               </div>
             )}
-        </motion.aside>
+        </m.aside>
       )}
     </AnimatePresence>,
     document.body

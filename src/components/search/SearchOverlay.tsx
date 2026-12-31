@@ -4,14 +4,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { ArrowRight, Clock, Search, Trash2, X } from "lucide-react";
 import {
   getEffectivePriceInPaise,
-  searchCatalogue,
-} from "@/lib/catalogue/catalogue-helpers";
+  searchProductsInList,
+} from "@/lib/catalogue/product-utils";
+import type { Product } from "@/types/catalogue";
 import { formatPriceInPaise } from "@/lib/formatting/currency";
-import { useBasketStore } from "@/stores/basket-store";
 import { useSearchStore } from "@/stores/search-store";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
@@ -38,8 +38,8 @@ export function SearchOverlay() {
   const closeSearch = useSearchStore((s) => s.closeSearch);
   const recordQuery = useSearchStore((s) => s.recordQuery);
   const clearHistory = useSearchStore((s) => s.clearHistory);
-  const closeDrawer = useBasketStore((s) => s.closeDrawer);
 
+  const [products, setProducts] = useState<Product[]>([]);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -47,27 +47,36 @@ export function SearchOverlay() {
 
   useBodyScrollLock(open);
 
-  const results = useMemo(() => searchCatalogue(query, 8), [query]);
+  useEffect(() => {
+    let cancelled = false;
+    import("@/data/products").then((mod) => {
+      if (!cancelled) setProducts(mod.PRODUCTS);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const results = useMemo(
+    () => (products.length ? searchProductsInList(products, query, 8) : []),
+    [products, query]
+  );
 
   useEffect(() => {
-    const onGlobalKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        if (open) {
-          closeSearch();
-        } else {
-          openerRef.current = document.activeElement as HTMLElement | null;
-          closeDrawer();
-          openSearch();
-        }
-      } else if (e.key === "Escape" && open) {
+    if (!open) return;
+    openerRef.current = openerRef.current ?? (document.activeElement as HTMLElement | null);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
         e.preventDefault();
         closeSearch();
       }
     };
-    window.addEventListener("keydown", onGlobalKey);
-    return () => window.removeEventListener("keydown", onGlobalKey);
-  }, [open, openSearch, closeSearch, closeDrawer]);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, closeSearch]);
+
+  // Keep reference to openSearch suppressed only if unused; preserve store import clean
+  void openSearch;
 
   useEffect(() => {
     if (open) {
@@ -130,7 +139,7 @@ export function SearchOverlay() {
           aria-modal="true"
           aria-label="Search software catalogue"
         >
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -139,7 +148,7 @@ export function SearchOverlay() {
             className="fixed inset-0 z-[200] bg-[#071C14]/38 backdrop-blur-[6px]"
           />
 
-          <motion.div
+          <m.div
             initial={
               prefersReducedMotion
                 ? { opacity: 1 }
@@ -345,7 +354,7 @@ export function SearchOverlay() {
                 </div>
               )}
             </div>
-          </motion.div>
+          </m.div>
         </div>
       )}
     </AnimatePresence>,

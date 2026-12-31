@@ -31,7 +31,7 @@ const COMPARISON_ROWS = [
 
 export function BuyingGuidanceSection() {
   return (
-    <section id="buying-guidance" className="py-12 sm:py-16 lg:py-24">
+    <section id="buying-guidance" className="below-fold-section py-12 sm:py-16 lg:py-24">
       <div className="dg-container">
         <RevealSection>
           <div className="rounded-[32px] border border-[#102B21]/10 bg-[#FFFCF5]/90 p-6 sm:p-10 lg:p-12 shadow-[0_8px_30px_rgba(13,44,31,0.05)]">

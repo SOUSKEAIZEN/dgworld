@@ -32,6 +32,8 @@ interface RemovedRecord {
 interface BasketState {
   items: BasketItem[];
   drawerOpen: boolean;
+  hasDrawerOpened: boolean;
+  hasFeedbackShown: boolean;
   lastRemoved: RemovedRecord | null;
   flyingEvents: FlyingThumbnailEvent[];
   toasts: ToastNotice[];
@@ -61,6 +63,8 @@ export const useBasketStore = create<BasketState>()(
     (set, get) => ({
       items: [],
       drawerOpen: false,
+      hasDrawerOpened: false,
+      hasFeedbackShown: false,
       lastRemoved: null,
       flyingEvents: [],
       toasts: [],
@@ -126,6 +130,8 @@ export const useBasketStore = create<BasketState>()(
           return {
             items: nextItems,
             drawerOpen: options?.openDrawer ?? state.drawerOpen,
+            hasDrawerOpened: options?.openDrawer ? true : state.hasDrawerOpened,
+            hasFeedbackShown: true,
             flyingEvents: nextFlights,
             toasts: nextToasts,
             basketPulseKey: state.basketPulseKey + 1,
@@ -178,7 +184,7 @@ export const useBasketStore = create<BasketState>()(
 
       clearLastRemoved: () => set({ lastRemoved: null }),
       clearBasket: () => set({ items: [], lastRemoved: null }),
-      openDrawer: () => set({ drawerOpen: true }),
+      openDrawer: () => set({ drawerOpen: true, hasDrawerOpened: true }),
       closeDrawer: () => set({ drawerOpen: false }),
       dismissFlightEvent: (id) =>
         set((state) => ({

@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -13,11 +13,12 @@ import {
   Server,
 } from "lucide-react";
 import {
-  findSoftwareMatches,
+  findSoftwareMatchesInList,
   type FinderNeed,
   type FinderPlatform,
   type FinderPreference,
-} from "@/lib/catalogue/catalogue-helpers";
+} from "@/lib/catalogue/product-utils";
+import type { Product } from "@/types/catalogue";
 import { ProductCard } from "@/components/products/ProductCard";
 import { EDITORIAL_EASE } from "@/components/motion/MotionPrimitives";
 
@@ -88,10 +89,37 @@ export function SoftwareFinder() {
   const [platform, setPlatform] = useState<FinderPlatform>("Windows");
   const [preference, setPreference] = useState<FinderPreference>("all");
   const [showResults, setShowResults] = useState(false);
+  const [catalogueProducts, setCatalogueProducts] = useState<Product[]>([]);
+  const finderRef = useRef<HTMLElement>(null);
+
+  const loadProducts = () => {
+    if (catalogueProducts.length > 0) return;
+    void import("@/data/products").then((mod) => {
+      setCatalogueProducts(mod.PRODUCTS);
+    });
+  };
+
+  useEffect(() => {
+    const el = finderRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          loadProducts();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "200px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const availablePlatforms = PLATFORM_BY_NEED[need];
 
   const handleSelectNeed = (nextNeed: FinderNeed) => {
+    loadProducts();
     setNeed(nextNeed);
     const validPlatforms = PLATFORM_BY_NEED[nextNeed].map((p) => p.id);
     if (!validPlatforms.includes(platform)) {
@@ -102,6 +130,7 @@ export function SoftwareFinder() {
   };
 
   const handleSelectPlatform = (nextPlatform: FinderPlatform) => {
+    loadProducts();
     setPlatform(nextPlatform);
     setShowResults(false);
     setStep(3);
@@ -116,8 +145,15 @@ export function SoftwareFinder() {
   };
 
   const matches = useMemo(
-    () => findSoftwareMatches({ need, platform, preference }),
-    [need, platform, preference]
+    () =>
+      catalogueProducts.length > 0
+        ? findSoftwareMatchesInList(catalogueProducts, {
+            need,
+            platform,
+            preference,
+          })
+        : [],
+    [catalogueProducts, need, platform, preference]
   );
 
   const categoryTargetMap: Record<FinderNeed, string> = {
@@ -128,7 +164,13 @@ export function SoftwareFinder() {
   };
 
   return (
-    <section id="software-finder" className="py-12 sm:py-16 lg:py-24">
+    <section
+      ref={finderRef}
+      id="software-finder"
+      onMouseEnter={loadProducts}
+      onFocusCapture={loadProducts}
+      className="py-12 sm:py-16 lg:py-24"
+    >
       <div className="dg-container">
         <div className="glass-surface-strong rounded-[32px] p-6 sm:p-10 lg:p-12">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -175,7 +217,7 @@ export function SoftwareFinder() {
           <div className="mt-8">
             <AnimatePresence mode="wait">
               {!showResults && step === 1 && (
-                <motion.div
+                <m.div
                   key="step-1"
                   initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: 10 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -223,11 +265,11 @@ export function SoftwareFinder() {
                       );
                     })}
                   </div>
-                </motion.div>
+                </m.div>
               )}
 
               {!showResults && step === 2 && (
-                <motion.div
+                <m.div
                   key="step-2"
                   initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: 10 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -263,11 +305,11 @@ export function SoftwareFinder() {
                       );
                     })}
                   </div>
-                </motion.div>
+                </m.div>
               )}
 
               {!showResults && step === 3 && (
-                <motion.div
+                <m.div
                   key="step-3"
                   initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: 10 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -303,7 +345,7 @@ export function SoftwareFinder() {
                       );
                     })}
                   </div>
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
 
@@ -339,12 +381,17 @@ export function SoftwareFinder() {
 
               <div className="flex flex-wrap items-center gap-3">
                 <span className="font-mono text-[11.5px] text-[#465D50]">
-                  {matches.length} compatible {matches.length === 1 ? "match" : "matches"}
+                  {catalogueProducts.length > 0
+                    ? `${matches.length} compatible ${matches.length === 1 ? "match" : "matches"}`
+                    : "Ready to match"}
                 </span>
                 {!showResults ? (
                   <button
                     type="button"
-                    onClick={() => setShowResults(true)}
+                    onClick={() => {
+                      loadProducts();
+                      setShowResults(true);
+                    }}
                     className="btn-accent inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 text-[14px] font-semibold cursor-pointer"
                   >
                     View results
@@ -365,7 +412,11 @@ export function SoftwareFinder() {
             {/* Matched Product Grid */}
             {showResults && (
               <div className="mt-8">
-                {matches.length === 0 ? (
+                {catalogueProducts.length === 0 ? (
+                  <div className="rounded-[22px] bg-[#FFFCF5]/85 border border-[#102B21]/10 p-8 text-center text-[14px] text-[#465D50]">
+                    Loading compatible software editions...
+                  </div>
+                ) : matches.length === 0 ? (
                   <div className="rounded-[22px] bg-[#FFFCF5]/85 border border-[#102B21]/10 p-8 text-center">
                     <p className="font-serif text-[22px] text-[#0D2C1F]">
                       No exact combination matched your preferences

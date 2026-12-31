@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { CheckCircle2, X } from "lucide-react";
 import { useBasketStore } from "@/stores/basket-store";
 import { EDITORIAL_EASE } from "@/components/motion/MotionPrimitives";
@@ -32,7 +32,7 @@ export function ToastStack() {
       <AnimatePresence>
         {!drawerOpen &&
           toasts.map((toast) => (
-          <motion.div
+          <m.div
             key={toast.id}
             initial={
               prefersReducedMotion
@@ -93,7 +93,7 @@ export function ToastStack() {
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
-          </motion.div>
+          </m.div>
         ))}
       </AnimatePresence>
     </div>

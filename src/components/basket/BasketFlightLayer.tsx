@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import { useBasketStore, type FlyingThumbnailEvent } from "@/stores/basket-store";
 import { EDITORIAL_EASE } from "@/components/motion/MotionPrimitives";
 
@@ -24,7 +24,7 @@ function FlyingThumb({
   const arcY = Math.min(dy * 0.35, -48) - 42;
 
   return (
-    <motion.div
+    <m.div
       aria-hidden="true"
       initial={{
         x: event.startX,
@@ -61,7 +61,7 @@ function FlyingThumb({
           DG
         </div>
       )}
-    </motion.div>
+    </m.div>
   );
 }
 

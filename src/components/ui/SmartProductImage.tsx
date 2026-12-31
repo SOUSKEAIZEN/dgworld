@@ -48,6 +48,8 @@ export function SmartProductImage({
       sizes={sizes}
       priority={priority}
       loading={priority ? "eager" : "lazy"}
+      decoding="async"
+      fetchPriority={priority ? "high" : "low"}
       onError={() => setHasError(true)}
       className={`object-contain p-2 ${className}`}
     />

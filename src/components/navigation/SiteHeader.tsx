@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import {
   ArrowUpRight,
   ChevronDown,
@@ -24,7 +24,7 @@ import { useHydrated } from "@/hooks/useHydrated";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { SmartProductImage } from "@/components/ui/SmartProductImage";
-import { EDITORIAL_EASE, SPRING_TACTILE } from "@/components/motion/MotionPrimitives";
+import { EDITORIAL_EASE } from "@/components/motion/MotionPrimitives";
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -44,27 +44,38 @@ export function SiteHeader() {
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const headerRef = useRef<HTMLElement>(null);
 
-  const basketItems = useBasketStore((s) => s.items);
+  const totalBasketQty = useBasketStore((s) =>
+    s.items.reduce((sum, item) => sum + item.quantity, 0)
+  );
   const openDrawer = useBasketStore((s) => s.openDrawer);
   const closeDrawer = useBasketStore((s) => s.closeDrawer);
   const basketPulseKey = useBasketStore((s) => s.basketPulseKey);
   const wishlistCount = useWishlistStore((s) => s.items.length);
-  const user = useAuthStore((s) => s.user);
+  const userName = useAuthStore((s) => s.user?.name ?? null);
   const openSearch = useSearchStore((s) => s.openSearch);
   const closeSearch = useSearchStore((s) => s.closeSearch);
 
-  const totalBasketQty = useMemo(
-    () => basketItems.reduce((sum, item) => sum + item.quantity, 0),
-    [basketItems]
-  );
-
   useEffect(() => {
+    let rafId = 0;
+    let last = window.scrollY > 24;
+    const syncInitial = requestAnimationFrame(() => setScrolled(last));
     const onScroll = () => {
-      setScrolled(window.scrollY > 24);
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        const next = window.scrollY > 24;
+        if (next !== last) {
+          last = next;
+          setScrolled(next);
+        }
+      });
     };
-    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      cancelAnimationFrame(syncInitial);
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   const clearHoverTimer = () => {
@@ -216,14 +227,9 @@ export function SiteHeader() {
                             }`}
                           >
                             {active && (
-                              <motion.span
-                                layoutId={
-                                  prefersReducedMotion
-                                    ? undefined
-                                    : "header-active-pill"
-                                }
-                                transition={SPRING_TACTILE}
-                                className="absolute inset-0 rounded-full bg-[#227351]/10 border border-[#227351]/15"
+                              <span
+                                aria-hidden="true"
+                                className="absolute inset-0 rounded-full bg-[#227351]/10 border border-[#227351]/15 transition-opacity duration-200"
                               />
                             )}
                             <span className="relative z-10">{item.label}</span>
@@ -262,14 +268,9 @@ export function SiteHeader() {
                         }`}
                       >
                         {active && (
-                          <motion.span
-                            layoutId={
-                              prefersReducedMotion
-                                ? undefined
-                                : "header-active-pill"
-                            }
-                            transition={SPRING_TACTILE}
-                            className="absolute inset-0 rounded-full bg-[#227351]/10 border border-[#227351]/15"
+                          <span
+                            aria-hidden="true"
+                            className="absolute inset-0 rounded-full bg-[#227351]/10 border border-[#227351]/15 transition-opacity duration-200"
                           />
                         )}
                         <span className="relative z-10">{item.label}</span>
@@ -307,20 +308,14 @@ export function SiteHeader() {
                   )}
                 </Link>
 
-                <motion.button
-                  key={`basket-btn-${basketPulseKey}`}
+                <button
                   type="button"
                   onClick={handleOpenBasket}
                   data-basket-target="header"
                   aria-label={`Open shopping basket (${hydrated ? totalBasketQty : 0} items)`}
-                  initial={
-                    !prefersReducedMotion && basketPulseKey > 0
-                      ? { scale: 1.14 }
-                      : false
-                  }
-                  animate={{ scale: 1 }}
-                  transition={SPRING_TACTILE}
-                  className="relative inline-flex h-11 w-11 items-center justify-center rounded-full text-[#102B21] hover:bg-[#102B21]/6 transition-colors cursor-pointer"
+                  className={`relative inline-flex h-11 w-11 items-center justify-center rounded-full text-[#102B21] hover:bg-[#102B21]/6 active:scale-95 transition-transform duration-150 cursor-pointer ${
+                    basketPulseKey > 0 ? "scale-100" : ""
+                  }`}
                 >
                   <ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true" />
                   {hydrated && totalBasketQty > 0 && (
@@ -331,16 +326,16 @@ export function SiteHeader() {
                       {totalBasketQty}
                     </span>
                   )}
-                </motion.button>
+                </button>
 
-                {hydrated && user ? (
+                {hydrated && userName ? (
                   <Link
                     href="/account"
                     onClick={() => setMegaOpenForPath(null)}
                     className="hidden sm:inline-flex h-10 items-center gap-2 rounded-full bg-[#0D2C1F] px-4 text-[13px] font-semibold text-[#FFF9EB] hover:bg-[#164230] transition-colors"
                   >
                     <User className="h-3.5 w-3.5 text-[#97CFB8]" aria-hidden="true" />
-                    <span className="max-w-[100px] truncate">{user.name}</span>
+                    <span className="max-w-[100px] truncate">{userName}</span>
                   </Link>
                 ) : (
                   <Link
@@ -358,7 +353,7 @@ export function SiteHeader() {
             {/* Desktop Mega Menu Panel — 100% Opaque Warm Ivory */}
             <AnimatePresence>
               {megaOpen && (
-                <motion.div
+                <m.div
                   onMouseEnter={scheduleMegaOpen}
                   onMouseLeave={scheduleMegaClose}
                   initial={
@@ -461,7 +456,7 @@ export function SiteHeader() {
                       </div>
                     </div>
                   </div>
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
           </div>
@@ -479,7 +474,7 @@ export function SiteHeader() {
                 aria-modal="true"
                 aria-label="Mobile menu"
               >
-                <motion.div
+                <m.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
@@ -487,7 +482,7 @@ export function SiteHeader() {
                   onClick={() => setMobileOpenForPath(null)}
                   className="fixed inset-0 bg-[#071C14]/38 backdrop-blur-[5px]"
                 />
-                <motion.div
+                <m.div
                   initial={prefersReducedMotion ? { opacity: 0 } : { x: "-100%" }}
                   animate={{ x: 0, opacity: 1 }}
                   exit={prefersReducedMotion ? { opacity: 0 } : { x: "-100%" }}
@@ -597,14 +592,14 @@ export function SiteHeader() {
                       </span>
                     </Link>
 
-                    {hydrated && user ? (
+                    {hydrated && userName ? (
                       <Link
                         href="/account"
                         onClick={() => setMobileOpenForPath(null)}
                         className="flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#0D2C1F] px-4 text-[14px] font-semibold text-[#FFF9EB]"
                       >
                         <User className="h-4 w-4 text-[#97CFB8]" aria-hidden="true" />
-                        My Account ({user.name})
+                        My Account ({userName})
                       </Link>
                     ) : (
                       <div className="grid grid-cols-2 gap-2">
@@ -625,7 +620,7 @@ export function SiteHeader() {
                       </div>
                     )}
                   </div>
-                </motion.div>
+                </m.div>
               </div>
             )}
           </AnimatePresence>,

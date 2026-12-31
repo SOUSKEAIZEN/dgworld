@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Heart, ShoppingBag, X } from "lucide-react";
 import {
   getEffectivePriceInPaise,
   isVariantPurchasable,
-} from "@/lib/catalogue/catalogue-helpers";
+} from "@/lib/catalogue/product-utils";
 import { formatPriceInPaise } from "@/lib/formatting/currency";
 import { useBasketStore } from "@/stores/basket-store";
 import { useWishlistStore } from "@/stores/wishlist-store";
@@ -42,7 +42,9 @@ export function ProductQuickViewDialog({
 
   const addItem = useBasketStore((s) => s.addItem);
   const toggleWishlist = useWishlistStore((s) => s.toggleItem);
-  const wishlistHas = useWishlistStore((s) => s.hasVariant);
+  const isSaved = useWishlistStore((s) =>
+    hydrated ? s.items.some((i) => i.variantId === selectedVariant.id) : false
+  );
 
   const handleClose = () => {
     setSelectedVariantId(null);
@@ -65,7 +67,6 @@ export function ProductQuickViewDialog({
 
   const effectivePrice = getEffectivePriceInPaise(selectedVariant);
   const canBuy = isVariantPurchasable(selectedVariant);
-  const isSaved = wishlistHas(selectedVariant.id);
 
   const handleAdd = () => {
     if (!canBuy) return;
@@ -110,7 +111,7 @@ export function ProductQuickViewDialog({
           aria-modal="true"
           aria-label={`Quick view: ${product.name}`}
         >
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -119,7 +120,7 @@ export function ProductQuickViewDialog({
             className="fixed inset-0 z-[200] bg-[#071C14]/38 backdrop-blur-[6px]"
           />
 
-          <motion.div
+          <m.div
             initial={
               prefersReducedMotion
                 ? { opacity: 1 }
@@ -271,7 +272,7 @@ export function ProductQuickViewDialog({
                 </div>
               </div>
             </div>
-          </motion.div>
+          </m.div>
         </div>
       )}
     </AnimatePresence>,

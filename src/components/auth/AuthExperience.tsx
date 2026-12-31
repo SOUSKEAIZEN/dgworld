@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
   CheckCircle2,
@@ -233,7 +233,7 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
               <div className="mt-6">
                 <AnimatePresence mode="wait">
                   {mode === "login" ? (
-                    <motion.form
+                    <m.form
                       key="login-panel"
                       onSubmit={handleLoginSubmit}
                       initial={
@@ -356,9 +356,9 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
                           Sign up
                         </button>
                       </p>
-                    </motion.form>
+                    </m.form>
                   ) : (
-                    <motion.form
+                    <m.form
                       key="signup-panel"
                       onSubmit={handleSignupSubmit}
                       initial={
@@ -528,7 +528,7 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
                           Login
                         </button>
                       </p>
-                    </motion.form>
+                    </m.form>
                   )}
                 </AnimatePresence>
               </div>

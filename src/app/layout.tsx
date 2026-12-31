@@ -2,10 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, IBM_Plex_Mono, Manrope } from "next/font/google";
 import { featureFlags } from "@/config/features";
 import { siteConfig } from "@/config/site";
-import { BasketFlightLayer } from "@/components/basket/BasketFlightLayer";
-import { MiniBasketDrawer } from "@/components/basket/MiniBasketDrawer";
-import { ToastStack } from "@/components/basket/ToastStack";
-import { SearchOverlay } from "@/components/search/SearchOverlay";
+import { MotionProvider } from "@/components/motion/MotionProvider";
+import { GlobalOverlays } from "@/components/overlays/GlobalOverlays";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -74,12 +72,10 @@ export default function RootLayout({
           Skip to main content
         </a>
 
-        {children}
-
-        <SearchOverlay />
-        <MiniBasketDrawer />
-        <BasketFlightLayer />
-        <ToastStack />
+        <MotionProvider>
+          {children}
+          <GlobalOverlays />
+        </MotionProvider>
       </body>
     </html>
   );

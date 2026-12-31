@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import {
   ChevronRight,
   Search,
@@ -17,7 +17,7 @@ import {
   getAvailableFilterOptions,
   type CatalogueFilterState,
   type SortOption,
-} from "@/lib/catalogue/catalogue-helpers";
+} from "@/lib/catalogue/product-utils";
 import type {
   CategorySlug,
   DeliveryFormat,
@@ -657,7 +657,7 @@ export function CatalogueView({
                     key={product.id}
                     product={product}
                     variant={matchedVariant}
-                    priorityImage={idx < 3}
+                    priorityImage={idx === 0}
                   />
                 ))}
               </div>
@@ -684,7 +684,7 @@ export function CatalogueView({
           <AnimatePresence>
             {mobileFiltersOpen && (
               <>
-                <motion.div
+                <m.div
                   key="filter-backdrop"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
@@ -694,7 +694,7 @@ export function CatalogueView({
                   aria-hidden="true"
                   className="fixed inset-0 z-[200] bg-[#071C14]/38 backdrop-blur-[6px] lg:hidden"
                 />
-                <motion.div
+                <m.div
                   key="filter-drawer"
                   role="dialog"
                   aria-modal="true"
@@ -737,7 +737,7 @@ export function CatalogueView({
                       Show {results.length} {results.length === 1 ? "title" : "titles"}
                     </button>
                   </div>
-                </motion.div>
+                </m.div>
               </>
             )}
           </AnimatePresence>,

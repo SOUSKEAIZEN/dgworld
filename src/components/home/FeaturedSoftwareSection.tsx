@@ -14,7 +14,7 @@ export function FeaturedSoftwareSection({
   if (products.length === 0) return null;
 
   return (
-    <section className="py-12 sm:py-16 lg:py-24">
+    <section className="below-fold-section py-12 sm:py-16 lg:py-24">
       <div className="dg-container">
         <RevealSection>
           <div className="flex flex-wrap items-end justify-between gap-4">

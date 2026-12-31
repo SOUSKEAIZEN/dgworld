@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -14,7 +14,7 @@ import {
 import {
   getDefaultVariant,
   getEffectivePriceInPaise,
-} from "@/lib/catalogue/catalogue-helpers";
+} from "@/lib/catalogue/product-utils";
 import { formatPriceInPaise } from "@/lib/formatting/currency";
 import type { Product } from "@/types/catalogue";
 import { SmartProductImage } from "@/components/ui/SmartProductImage";
@@ -27,6 +27,7 @@ interface HeroShowcaseProps {
 export function HeroShowcase({ heroProducts }: HeroShowcaseProps) {
   const prefersReducedMotion = useReducedMotion();
   const [activeIdx, setActiveIdx] = useState(0);
+  const [hasInteracted, setHasInteracted] = useState(false);
   const [paused, setPaused] = useState(false);
   const [hoveredOrFocused, setHoveredOrFocused] = useState(false);
   const [inViewport, setInViewport] = useState(true);
@@ -43,10 +44,12 @@ export function HeroShowcase({ heroProducts }: HeroShowcaseProps) {
   const activePrice = getEffectivePriceInPaise(activeVariant);
 
   const goNext = useCallback(() => {
+    setHasInteracted(true);
     setActiveIdx((i) => (i + 1) % count);
   }, [count]);
 
   const goPrev = useCallback(() => {
+    setHasInteracted(true);
     setActiveIdx((i) => (i - 1 + count) % count);
   }, [count]);
 
@@ -104,7 +107,9 @@ export function HeroShowcase({ heroProducts }: HeroShowcaseProps) {
     <section
       ref={containerRef}
       aria-label="Featured software showcase"
-      className="relative overflow-hidden pt-4 pb-10 sm:pt-6 sm:pb-12 lg:py-8"
+      className={`relative overflow-hidden pt-4 pb-10 sm:pt-6 sm:pb-12 lg:py-8 ${
+        !inViewport || paused ? "hero-paused" : ""
+      }`}
     >
       {/* Restrained desktop ambient radial glow (never orange) */}
       <div
@@ -212,15 +217,15 @@ export function HeroShowcase({ heroProducts }: HeroShowcaseProps) {
 
               {/* Active Dominant Card (Opaque Warm Ivory Surface, z-30) */}
               <div className="hero-stage-layer z-30 flex items-center justify-center w-full">
-                <motion.div
+                <m.div
                   key={activeProduct.id}
                   initial={
-                    prefersReducedMotion
-                      ? { opacity: 1 }
-                      : { opacity: 0.7, scale: 0.97 }
+                    prefersReducedMotion || !hasInteracted
+                      ? false
+                      : { opacity: 0.72, scale: 0.97 }
                   }
                   animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.38, ease: EDITORIAL_EASE }}
+                  transition={{ duration: 0.36, ease: EDITORIAL_EASE }}
                   className="w-[min(340px,100%)] sm:w-[360px] rounded-[26px] border border-[#102B21]/10 bg-[#FFFDF6] p-4 sm:p-5 shadow-[0_20px_50px_rgba(13,44,31,0.12)]"
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -242,7 +247,7 @@ export function HeroShowcase({ heroProducts }: HeroShowcaseProps) {
                       productName={activeProduct.name}
                       family={activeProduct.family}
                       edition={activeVariant.label}
-                      sizes="(max-width: 640px) 84vw, 340px"
+                      sizes="(max-width: 640px) 220px, 260px"
                       priority
                     />
                   </Link>
@@ -268,7 +273,7 @@ export function HeroShowcase({ heroProducts }: HeroShowcaseProps) {
                       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
                   </div>
-                </motion.div>
+                </m.div>
               </div>
             </div>
 
@@ -297,7 +302,10 @@ export function HeroShowcase({ heroProducts }: HeroShowcaseProps) {
                       role="tab"
                       aria-selected={selected}
                       aria-label={`Show ${p.name}`}
-                      onClick={() => setActiveIdx(idx)}
+                      onClick={() => {
+                        setHasInteracted(true);
+                        setActiveIdx(idx);
+                      }}
                       className={`h-2 rounded-full transition-all cursor-pointer ${
                         selected
                           ? "w-7 bg-[#227351]"

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import {
   AlertCircle,
   ArrowRight,
@@ -24,7 +24,7 @@ import {
   getDefaultVariant,
   getEffectivePriceInPaise,
   isVariantPurchasable,
-} from "@/lib/catalogue/catalogue-helpers";
+} from "@/lib/catalogue/product-utils";
 import { formatPriceInPaise } from "@/lib/formatting/currency";
 import { useBasketStore } from "@/stores/basket-store";
 import { useWishlistStore } from "@/stores/wishlist-store";
@@ -65,7 +65,9 @@ export function ProductDetailClient({
 
   const addItem = useBasketStore((s) => s.addItem);
   const toggleWishlist = useWishlistStore((s) => s.toggleItem);
-  const wishlistHas = useWishlistStore((s) => s.hasVariant);
+  const isSaved = useWishlistStore((s) =>
+    hydrated ? s.items.some((i) => i.variantId === selectedVariant.id) : false
+  );
 
   useEffect(() => {
     if (!zoomOpen) return;
@@ -131,7 +133,6 @@ export function ProductDetailClient({
   const activeImage = images[safeImageIndex] ?? selectedVariant.thumbnail;
   const effectivePrice = getEffectivePriceInPaise(selectedVariant);
   const canBuy = isVariantPurchasable(selectedVariant);
-  const isSaved = hydrated ? wishlistHas(selectedVariant.id) : false;
   const categoryInfo = CATEGORY_MAP[product.category];
 
   const handleAddToBasket = () => {
@@ -707,7 +708,7 @@ export function ProductDetailClient({
           <AnimatePresence>
             {zoomOpen && activeImage && (
               <>
-                <motion.div
+                <m.div
                   key="zoom-backdrop"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
@@ -722,7 +723,7 @@ export function ProductDetailClient({
                   aria-modal="true"
                   aria-label={`${product.name} enlarged product image`}
                 >
-                  <motion.div
+                  <m.div
                     initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.96 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
@@ -775,7 +776,7 @@ export function ProductDetailClient({
                         </button>
                       </div>
                     )}
-                  </motion.div>
+                  </m.div>
                 </div>
               </>
             )}

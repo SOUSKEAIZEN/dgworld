@@ -36,6 +36,7 @@ export function CategoryShowcase() {
               <StaggerItem key={category.slug} index={idx}>
                 <Link
                   href={`/category/${category.slug}`}
+                  prefetch={false}
                   className="product-card-surface group flex h-full flex-col justify-between rounded-[22px] p-4"
                 >
                   <div>
