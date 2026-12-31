@@ -255,20 +255,59 @@ test.describe("DG World comprehensive storefront journeys", () => {
     await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   });
 
-  test("login and signup exclude footer globally, and Back to top is absent everywhere", async ({
+  test("login and signup fit cleanly within 100dvh across viewports with zero footer", async ({
     page,
   }) => {
     const errors: string[] = [];
     attachErrorListeners(page, errors);
 
-    // Auth routes must not render any <footer> or Back to top control
+    const authViewports = [
+      { width: 1280, height: 720 },
+      { width: 1366, height: 768 },
+      { width: 1440, height: 900 },
+      { width: 1920, height: 1080 },
+      { width: 390, height: 844 },
+      { width: 360, height: 800 },
+    ];
+
     for (const authPath of ["/login", "/signup"]) {
-      await page.setViewportSize({ width: 1440, height: 900 });
-      await page.goto(authPath);
-      await expect(page.locator("footer")).toHaveCount(0);
-      await expect(page.getByText(/Back to top/i)).toHaveCount(0);
-      await expect(page.getByRole("link", { name: "Return to store", exact: true })).toBeVisible();
+      for (const vp of authViewports) {
+        await page.setViewportSize(vp);
+        await page.goto(authPath);
+        await expect(page.locator("footer")).toHaveCount(0);
+        await expect(page.getByText(/Back to top/i)).toHaveCount(0);
+        await expect(page.getByRole("link", { name: "Return to store", exact: true })).toHaveCount(1);
+        await expect(page.getByRole("link", { name: /DG World — return to homepage/i })).toHaveCount(1);
+        await expect(page.getByText(/Demo Storefront Session|Local Demo Mode|Third-party OAuth/i)).toHaveCount(0);
+
+        const fit = await page.evaluate(() => ({
+          scrollH: document.documentElement.scrollHeight,
+          innerH: window.innerHeight,
+          scrollW: document.documentElement.scrollWidth,
+          clientW: document.documentElement.clientWidth,
+        }));
+        expect(
+          fit.scrollH,
+          `No vertical overflow on ${authPath} at ${vp.width}x${vp.height}`
+        ).toBeLessThanOrEqual(fit.innerH);
+        expect(
+          fit.scrollW,
+          `No horizontal overflow on ${authPath} at ${vp.width}x${vp.height}`
+        ).toBeLessThanOrEqual(fit.clientW);
+      }
     }
+
+    // Switching Login <-> Signup at 1280x720 stays single-screen without vertical overflow or layout jump
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto("/login");
+    await page.getByRole("button", { name: "Create account", exact: true }).click();
+    await expect(page).toHaveURL(/\/signup/);
+    await expect(page.getByRole("heading", { name: "Create demo profile" })).toBeVisible();
+    const afterSwitchH = await page.evaluate(() => ({
+      scrollH: document.documentElement.scrollHeight,
+      innerH: window.innerHeight,
+    }));
+    expect(afterSwitchH.scrollH).toBeLessThanOrEqual(afterSwitchH.innerH);
 
     // Storefront routes must not render any Back to top button
     for (const storePath of [
@@ -598,9 +637,25 @@ test.describe("DG World comprehensive storefront journeys", () => {
         fullPage: false,
       });
 
-      // 9. Desktop Login (No Footer)
+      // 9. Desktop Login & Signup (1280x720 + 1440x900)
+      await page.setViewportSize({ width: 1280, height: 720 });
       await page.goto("/login", { waitUntil: "networkidle" });
-      await page.waitForTimeout(400);
+      await page.waitForTimeout(300);
+      await page.screenshot({
+        path: `${shotDir}/09a-laptop-login-1280.png`,
+        fullPage: false,
+      });
+
+      await page.goto("/signup", { waitUntil: "networkidle" });
+      await page.waitForTimeout(300);
+      await page.screenshot({
+        path: `${shotDir}/09b-laptop-signup-1280.png`,
+        fullPage: false,
+      });
+
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto("/login", { waitUntil: "networkidle" });
+      await page.waitForTimeout(300);
       await page.screenshot({
         path: `${shotDir}/09-desktop-login-nofooter.png`,
         fullPage: true,
@@ -608,10 +663,26 @@ test.describe("DG World comprehensive storefront journeys", () => {
 
       // 10. Desktop Signup (No Footer)
       await page.goto("/signup", { waitUntil: "networkidle" });
-      await page.waitForTimeout(400);
+      await page.waitForTimeout(300);
       await page.screenshot({
         path: `${shotDir}/10-desktop-signup-nofooter.png`,
         fullPage: true,
+      });
+
+      await page.setViewportSize({ width: 360, height: 800 });
+      await page.goto("/signup", { waitUntil: "networkidle" });
+      await page.waitForTimeout(300);
+      await page.screenshot({
+        path: `${shotDir}/10b-mobile-signup-360.png`,
+        fullPage: false,
+      });
+
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto("/login", { waitUntil: "networkidle" });
+      await page.waitForTimeout(300);
+      await page.screenshot({
+        path: `${shotDir}/10c-mobile-login-390.png`,
+        fullPage: false,
       });
 
       // 11. Tablet Home (768x1024)

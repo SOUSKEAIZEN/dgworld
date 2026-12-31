@@ -9,12 +9,12 @@ export default function AuthLayout({
 }>) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="w-full py-4 sm:py-5">
+      <header className="w-full shrink-0 py-3 sm:py-3.5">
         <div className="dg-container flex items-center justify-between gap-4">
-          <BrandMark size="md" />
+          <BrandMark size="sm" />
           <Link
             href="/shop"
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#102B21]/14 bg-[#FFFDF6] px-4 text-[13.5px] font-semibold text-[#0D2C1F] hover:border-[#227351] transition-colors"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#102B21]/14 bg-[#FFFDF6] px-3.5 text-[13px] font-semibold text-[#0D2C1F] hover:border-[#227351] transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5 text-[#227351]" aria-hidden="true" />
             Return to store
@@ -24,7 +24,7 @@ export default function AuthLayout({
 
       <main
         id="main-content"
-        className="flex flex-1 items-center justify-center pb-8 sm:pb-12"
+        className="flex flex-1 items-center justify-center px-4 pt-1 pb-4 sm:px-6 sm:pb-6"
       >
         {children}
       </main>
