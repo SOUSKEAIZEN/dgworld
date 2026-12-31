@@ -1,0 +1,293 @@
+@import "tailwindcss";
+
+:root {
+  /* Warm Cream Palette (65% canvas) */
+  --cream-primary: #FFF9EB;
+  --cream-light: #FFFCF5;
+  --cream-secondary: #F7F0DF;
+  --cream-deep: #ECE3CE;
+
+  /* Golden-Angle Emerald System (H:155, S:70%, B:45% + Golden-Ratio Derivatives) */
+  --green-primary: #227351;
+  --green-light: #97CFB8;
+  --green-dark: #0D2C1F;
+  --green-muted: #DDE9DF;
+
+  /* Golden-Angle Interactive Accent (155 - 137.5 = 17.5 deg)
+     CRITICAL RULE: Orange is exclusively for interactive elements. */
+  --accent: #F27949;
+  --accent-hover: #E96B37;
+  --accent-pressed: #E46430;
+
+  /* Typography Ink Hierarchy */
+  --text-primary: #102B21;
+  --text-secondary: #465D50;
+  --text-muted: #536358;
+
+  /* Liquid Glass Materials */
+  --glass-light: rgba(255, 255, 255, 0.54);
+  --glass-border: rgba(255, 255, 255, 0.72);
+  --glass-dark: rgba(13, 44, 31, 0.80);
+
+  /* Radii & Shadows */
+  --shadow-ambient: 0 10px 36px rgba(13, 44, 31, 0.08);
+  --shadow-card: 0 4px 18px rgba(13, 44, 31, 0.05);
+  --shadow-card-hover: 0 14px 32px rgba(13, 44, 31, 0.10);
+
+  /* Motion Curves */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@theme inline {
+  --font-serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-manrope), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --color-cream-primary: var(--cream-primary);
+  --color-cream-light: var(--cream-light);
+  --color-cream-secondary: var(--cream-secondary);
+  --color-cream-deep: var(--cream-deep);
+
+  --color-green-primary: var(--green-primary);
+  --color-green-light: var(--green-light);
+  --color-green-dark: var(--green-dark);
+  --color-green-muted: var(--green-muted);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-pressed: var(--accent-pressed);
+
+  --color-ink-primary: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+}
+
+html {
+  background-color: var(--cream-primary);
+  color: var(--text-primary);
+  scroll-padding-top: 108px;
+}
+
+body {
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background:
+    radial-gradient(ellipse 70% 55% at 82% 16%, rgba(151, 207, 184, 0.34), transparent 54%),
+    radial-gradient(ellipse 65% 50% at 14% 72%, rgba(236, 227, 206, 0.58), transparent 50%),
+    radial-gradient(ellipse 55% 45% at 50% 42%, rgba(255, 252, 245, 0.72), transparent 60%),
+    linear-gradient(135deg, #FFFCF5 0%, #FFF9EB 55%, #EEF2E7 100%);
+  background-attachment: scroll;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+/* Ultra-subtle pure CSS ambient weave texture (no external texture image) */
+.ambient-grain {
+  background-image: radial-gradient(rgba(16, 43, 33, 0.03) 0.75px, transparent 0.75px);
+  background-size: 20px 20px;
+}
+
+@layer components {
+/* Liquid Glass Material System */
+.glass-surface {
+  position: relative;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.34));
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  box-shadow:
+    0 10px 36px rgba(13, 44, 31, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.glass-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 255, 255, 0) 36%
+  );
+  opacity: 0.75;
+}
+
+.glass-surface-strong {
+  position: relative;
+  background: linear-gradient(135deg, rgba(255, 252, 245, 0.86), rgba(255, 249, 235, 0.62));
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 14px 42px rgba(13, 44, 31, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.90),
+    inset 0 -1px 0 rgba(16, 43, 33, 0.05);
+}
+
+.glass-dark {
+  position: relative;
+  background: linear-gradient(145deg, rgba(13, 44, 31, 0.84), rgba(16, 43, 33, 0.74));
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  border: 1px solid rgba(151, 207, 184, 0.24);
+  box-shadow:
+    0 14px 36px rgba(13, 44, 31, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+}
+
+@media (max-width: 767px) {
+  .glass-surface,
+  .glass-surface-strong,
+  .glass-dark {
+    backdrop-filter: blur(14px) saturate(135%);
+    -webkit-backdrop-filter: blur(14px) saturate(135%);
+  }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-surface,
+  .glass-surface-strong {
+    background: rgba(255, 252, 245, 0.95);
+  }
+  .glass-dark {
+    background: rgba(13, 44, 31, 0.96);
+  }
+}
+
+/* Soft Ivory Product Surface (lightweight for repeated catalogue cards) */
+.product-card-surface {
+  background: linear-gradient(180deg, #FFFCF5 0%, #FFF9EB 100%);
+  border: 1px solid rgba(16, 43, 33, 0.09);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 220ms var(--ease-editorial),
+    box-shadow 220ms var(--ease-editorial),
+    border-color 220ms var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .product-card-surface:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: rgba(34, 115, 81, 0.24);
+  }
+}
+
+/* Accessible focus ring */
+:focus-visible {
+  outline: 2px solid var(--green-primary);
+  outline-offset: 2px;
+}
+
+/* Fraunces Display & Editorial Headings */
+.font-display {
+  font-family: var(--font-serif);
+  font-feature-settings: "liga" 1, "kern" 1;
+}
+
+.hero-headline {
+  font-family: var(--font-serif);
+  font-size: clamp(42px, 6vw, 88px);
+  line-height: 1.04;
+  letter-spacing: -0.042em;
+  font-weight: 500;
+}
+
+.section-heading {
+  font-family: var(--font-serif);
+  font-size: clamp(30px, 3.6vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -0.036em;
+  font-weight: 500;
+}
+
+.mono-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--green-primary);
+}
+
+/* Interactive CTA Button Tokens — Orange reserved strictly for interactive controls */
+.btn-accent {
+  background-color: var(--accent);
+  color: var(--green-dark);
+  transition:
+    background-color 180ms var(--ease-standard),
+    transform 120ms var(--ease-standard),
+    box-shadow 180ms var(--ease-standard);
+}
+
+.btn-accent:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+  box-shadow: 0 8px 22px rgba(242, 121, 73, 0.24);
+}
+
+.btn-accent:active:not(:disabled) {
+  background-color: var(--accent-pressed);
+  transform: scale(0.98);
+}
+
+/* Container Rhythm */
+.dg-container {
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+@media (min-width: 640px) {
+  .dg-container {
+    padding-inline: 28px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .dg-container {
+    padding-inline: 48px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .dg-container {
+    padding-inline: 64px;
+  }
+}
+
+/* Subtle Hero CSS Ambient Particles (desktop only, paused when reduced-motion) */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+.ambient-orb {
+  animation: floatSlow 14s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .product-card-surface:hover {
+    transform: none;
+  }
+}
