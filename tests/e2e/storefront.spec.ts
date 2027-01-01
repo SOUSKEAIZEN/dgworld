@@ -416,6 +416,101 @@ test.describe("DG World comprehensive storefront journeys", () => {
     expect(errors).toEqual([]);
   });
 
+  test("desktop header floating pill glides on hover, route transitions, category pages, and Back/Forward", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    attachErrorListeners(page, errors);
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    const desktopNav = page.locator("header nav");
+    const pill = desktopNav.getByTestId("header-floating-pill");
+    const homeLink = desktopNav.getByRole("link", { name: "Home", exact: true });
+    const serverLink = desktopNav.getByRole("link", { name: "Windows Server", exact: true });
+    const windowsLink = desktopNav.getByRole("link", { name: "Windows", exact: true });
+    const officeLink = desktopNav.getByRole("link", { name: "Office", exact: true });
+
+    await expect(pill).toHaveCount(1);
+    const homeBox = await homeLink.boundingBox();
+    const pillOnHome = await pill.boundingBox();
+    expect(homeBox && pillOnHome).toBeTruthy();
+    expect(Math.abs((pillOnHome?.x ?? 0) - (homeBox?.x ?? 0))).toBeLessThan(6);
+    expect(Math.abs((pillOnHome?.width ?? 0) - (homeBox?.width ?? 0))).toBeLessThan(6);
+
+    // Hover Windows Server -> pill adapts width & glides over Windows Server
+    await serverLink.hover();
+    await expect.poll(async () => {
+      const p = await pill.boundingBox();
+      const s = await serverLink.boundingBox();
+      if (!p || !s) return 999;
+      return Math.abs(p.x - s.x) + Math.abs(p.width - s.width);
+    }).toBeLessThan(8);
+
+    const serverPillBox = await pill.boundingBox();
+    expect((serverPillBox?.width ?? 0)).toBeGreaterThan((pillOnHome?.width ?? 0) + 25);
+
+    // Move mouse away -> returns to Home active item
+    await page.mouse.move(10, 420);
+    await expect.poll(async () => {
+      const p = await pill.boundingBox();
+      const h = await homeLink.boundingBox();
+      if (!p || !h) return 999;
+      return Math.abs(p.x - h.x) + Math.abs(p.width - h.width);
+    }).toBeLessThan(8);
+
+    // Route transition + Back/Forward synchronization
+    await windowsLink.click();
+    await expect(page).toHaveURL(/\/category\/windows/);
+    await expect(pill).toHaveCount(1);
+    await expect.poll(async () => {
+      const p = await pill.boundingBox();
+      const w = await windowsLink.boundingBox();
+      if (!p || !w) return 999;
+      return Math.abs(p.x - w.x) + Math.abs(p.width - w.width);
+    }).toBeLessThan(8);
+
+    await officeLink.click();
+    await expect(page).toHaveURL(/\/category\/office/);
+    await expect.poll(async () => {
+      const p = await pill.boundingBox();
+      const o = await officeLink.boundingBox();
+      if (!p || !o) return 999;
+      return Math.abs(p.x - o.x) + Math.abs(p.width - o.width);
+    }).toBeLessThan(8);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/category\/windows/);
+    await expect.poll(async () => {
+      const p = await pill.boundingBox();
+      const w = await windowsLink.boundingBox();
+      if (!p || !w) return 999;
+      return Math.abs(p.x - w.x) + Math.abs(p.width - w.width);
+    }).toBeLessThan(8);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    await expect.poll(async () => {
+      const p = await pill.boundingBox();
+      const h = await homeLink.boundingBox();
+      if (!p || !h) return 999;
+      return Math.abs(p.x - h.x) + Math.abs(p.width - h.width);
+    }).toBeLessThan(8);
+
+    // Product detail category sync
+    await page.goto("/product/windows-11-pro");
+    await expect(pill).toHaveCount(1);
+    await expect.poll(async () => {
+      const p = await pill.boundingBox();
+      const w = await windowsLink.boundingBox();
+      if (!p || !w) return 999;
+      return Math.abs(p.x - w.x);
+    }).toBeLessThan(8);
+
+    expect(errors).toEqual([]);
+  });
+
   test("responsive 11-viewport check, mobile accordions, and mobile menu without horizontal overflow", async ({
     page,
   }) => {
@@ -565,6 +660,14 @@ test.describe("DG World comprehensive storefront journeys", () => {
       // 1. Desktop 1440x900 Hero
       await page.screenshot({
         path: `${shotDir}/01-desktop-hero-1440.png`,
+        fullPage: false,
+      });
+
+      // 1b. Desktop Windows category active pill visual check
+      await page.goto("/category/windows", { waitUntil: "networkidle" });
+      await page.waitForTimeout(350);
+      await page.screenshot({
+        path: `${shotDir}/01b-desktop-windows-nav-pill.png`,
         fullPage: false,
       });
 

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { AnimatePresence, LayoutGroup, m, useReducedMotion } from "motion/react";
 import {
   ArrowUpRight,
   ChevronDown,
@@ -26,12 +26,61 @@ import { BrandMark } from "@/components/ui/BrandMark";
 import { SmartProductImage } from "@/components/ui/SmartProductImage";
 import { EDITORIAL_EASE } from "@/components/motion/MotionPrimitives";
 
+const HEADER_PILL_SPRING = {
+  type: "spring" as const,
+  stiffness: 320,
+  damping: 30,
+  mass: 0.8,
+};
+
+function resolveActiveNavHref(pathname: string): string | null {
+  if (pathname === "/") return "/";
+  if (
+    pathname === "/category/windows" ||
+    pathname.startsWith("/category/windows/") ||
+    (pathname.startsWith("/product/windows-") &&
+      !pathname.startsWith("/product/windows-server"))
+  ) {
+    return "/category/windows";
+  }
+  if (
+    pathname === "/category/office" ||
+    pathname.startsWith("/category/office/") ||
+    pathname.startsWith("/product/office-")
+  ) {
+    return "/category/office";
+  }
+  if (
+    pathname === "/category/windows-server" ||
+    pathname.startsWith("/category/windows-server/") ||
+    pathname.startsWith("/product/windows-server")
+  ) {
+    return "/category/windows-server";
+  }
+  if (pathname === "/support" || pathname.startsWith("/support/")) {
+    return "/support";
+  }
+  if (
+    pathname === "/shop" ||
+    pathname.startsWith("/shop/") ||
+    pathname.startsWith("/category/microsoft-365") ||
+    pathname.startsWith("/category/visio-project") ||
+    pathname.startsWith("/product/microsoft-365") ||
+    pathname.startsWith("/product/visio") ||
+    pathname.startsWith("/search")
+  ) {
+    return "/shop";
+  }
+  return null;
+}
+
 export function SiteHeader() {
   const pathname = usePathname();
   const prefersReducedMotion = useReducedMotion();
   const hydrated = useHydrated();
 
   const [scrolled, setScrolled] = useState(false);
+  const [hoveredHref, setHoveredHref] = useState<string | null>(null);
   const [megaOpenForPath, setMegaOpenForPath] = useState<string | null>(null);
   const [mobileOpenForPath, setMobileOpenForPath] = useState<string | null>(null);
   const [mobileExpandedCat, setMobileExpandedCat] = useState<string | null>("windows");
@@ -134,10 +183,8 @@ export function SiteHeader() {
     hoverTimerRef.current = setTimeout(() => setMegaOpenForPath(null), 170);
   };
 
-  const isNavActive = (href: string) => {
-    if (href === "/") return pathname === "/";
-    return pathname === href || pathname.startsWith(`${href}/`);
-  };
+  const activeNavHref = resolveActiveNavHref(pathname);
+  const pillTargetHref = hoveredHref ?? (megaOpen ? "/shop" : activeNavHref);
 
   const handleOpenSearch = () => {
     setMegaOpenForPath(null);
@@ -205,80 +252,120 @@ export function SiteHeader() {
                 <BrandMark size="md" />
               </div>
 
-              {/* Center: Desktop Nav Links */}
-              <ul className="hidden lg:flex items-center gap-1">
-                {PRIMARY_NAV_LINKS.map((item) => {
-                  const active = isNavActive(item.href);
-                  if (item.hasMegaMenu) {
+              {/* Center: Desktop Nav Links with Shared Liquid-Glass Floating Pill */}
+              <LayoutGroup id="header-floating-nav">
+                <ul
+                  onMouseLeave={() => setHoveredHref(null)}
+                  onBlurCapture={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                      setHoveredHref(null);
+                    }
+                  }}
+                  className="hidden lg:flex items-center gap-1"
+                >
+                  {PRIMARY_NAV_LINKS.map((item) => {
+                    const active = activeNavHref === item.href;
+                    const showPill = pillTargetHref === item.href;
+
+                    const floatingPill = showPill ? (
+                      <m.span
+                        layoutId="header-floating-pill"
+                        data-testid="header-floating-pill"
+                        aria-hidden="true"
+                        initial={false}
+                        transition={
+                          prefersReducedMotion
+                            ? { duration: 0.01 }
+                            : HEADER_PILL_SPRING
+                        }
+                        className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-full bg-gradient-to-b from-[#97CFB8]/24 via-[#227351]/11 to-[#227351]/15 border border-[#227351]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.78),0_2px_8px_rgba(13,44,31,0.05)]"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-2.5 top-[1px] h-[1px] rounded-full bg-white/75"
+                        />
+                      </m.span>
+                    ) : null;
+
+                    if (item.hasMegaMenu) {
+                      return (
+                        <li
+                          key={item.href}
+                          onMouseEnter={() => {
+                            setHoveredHref(item.href);
+                            scheduleMegaOpen();
+                          }}
+                          onFocusCapture={() => setHoveredHref(item.href)}
+                          className="relative"
+                        >
+                          <div className="flex items-center">
+                            <Link
+                              href={item.href}
+                              onClick={() => {
+                                setMegaOpenForPath(null);
+                                setHoveredHref(null);
+                              }}
+                              className={`relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[14px] whitespace-nowrap transition-colors duration-150 ${
+                                active
+                                  ? "text-[#0D2C1F] font-semibold"
+                                  : showPill
+                                    ? "text-[#0D2C1F] font-medium"
+                                    : "text-[#465D50] font-medium hover:text-[#102B21]"
+                              }`}
+                            >
+                              {floatingPill}
+                              <span className="relative z-10">{item.label}</span>
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                megaOpen ? closeMegaMenu() : openMegaMenu()
+                              }
+                              aria-label="Toggle software categories menu"
+                              aria-expanded={megaOpen}
+                              aria-controls="all-software-mega-menu"
+                              className="inline-flex h-8 w-7 items-center justify-center rounded-full text-[#465D50] hover:text-[#102B21] hover:bg-[#102B21]/5 transition-colors cursor-pointer -ml-1"
+                            >
+                              <ChevronDown
+                                className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                                  megaOpen ? "rotate-180" : ""
+                                }`}
+                                aria-hidden="true"
+                              />
+                            </button>
+                          </div>
+                        </li>
+                      );
+                    }
+
                     return (
                       <li
                         key={item.href}
-                        onMouseEnter={scheduleMegaOpen}
-                        className="relative"
+                        onMouseEnter={() => setHoveredHref(item.href)}
+                        onFocusCapture={() => setHoveredHref(item.href)}
                       >
-                        <div className="flex items-center">
-                          <Link
-                            href={item.href}
-                            onClick={() => setMegaOpenForPath(null)}
-                            className={`relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors ${
-                              active || megaOpen
-                                ? "text-[#0D2C1F] font-semibold"
-                                : "text-[#465D50] hover:text-[#102B21]"
-                            }`}
-                          >
-                            {active && (
-                              <span
-                                aria-hidden="true"
-                                className="absolute inset-0 rounded-full bg-[#227351]/10 border border-[#227351]/15 transition-opacity duration-200"
-                              />
-                            )}
-                            <span className="relative z-10">{item.label}</span>
-                          </Link>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              megaOpen ? closeMegaMenu() : openMegaMenu()
-                            }
-                            aria-label="Toggle software categories menu"
-                            aria-expanded={megaOpen}
-                            aria-controls="all-software-mega-menu"
-                            className="inline-flex h-8 w-7 items-center justify-center rounded-full text-[#465D50] hover:text-[#102B21] hover:bg-[#102B21]/5 transition-colors cursor-pointer -ml-1"
-                          >
-                            <ChevronDown
-                              className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                                megaOpen ? "rotate-180" : ""
-                              }`}
-                              aria-hidden="true"
-                            />
-                          </button>
-                        </div>
+                        <Link
+                          href={item.href}
+                          onClick={() => {
+                            setMegaOpenForPath(null);
+                            setHoveredHref(null);
+                          }}
+                          className={`relative inline-flex items-center rounded-full px-3.5 py-2 text-[14px] whitespace-nowrap transition-colors duration-150 ${
+                            active
+                              ? "text-[#0D2C1F] font-semibold"
+                              : showPill
+                                ? "text-[#0D2C1F] font-medium"
+                                : "text-[#465D50] font-medium hover:text-[#102B21]"
+                          }`}
+                        >
+                          {floatingPill}
+                          <span className="relative z-10">{item.label}</span>
+                        </Link>
                       </li>
                     );
-                  }
-
-                  return (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        onClick={() => setMegaOpenForPath(null)}
-                        className={`relative inline-flex items-center rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors ${
-                          active
-                            ? "text-[#0D2C1F] font-semibold"
-                            : "text-[#465D50] hover:text-[#102B21]"
-                        }`}
-                      >
-                        {active && (
-                          <span
-                            aria-hidden="true"
-                            className="absolute inset-0 rounded-full bg-[#227351]/10 border border-[#227351]/15 transition-opacity duration-200"
-                          />
-                        )}
-                        <span className="relative z-10">{item.label}</span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
+                  })}
+                </ul>
+              </LayoutGroup>
 
               {/* Right: Search, Wishlist, Basket, Auth */}
               <div className="flex items-center gap-1 sm:gap-2">
@@ -509,7 +596,7 @@ export function SiteHeader() {
                           href={item.href}
                           onClick={() => setMobileOpenForPath(null)}
                           className={`flex min-h-[44px] items-center justify-between rounded-[14px] px-3.5 text-[15px] font-semibold ${
-                            isNavActive(item.href)
+                            activeNavHref === item.href
                               ? "bg-[#227351]/12 text-[#0D2C1F]"
                               : "text-[#102B21] hover:bg-[#102B21]/5"
                           }`}
