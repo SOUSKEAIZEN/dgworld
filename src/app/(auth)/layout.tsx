@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { BrandMark } from "@/components/ui/BrandMark";
+import { AuthExperience } from "@/components/auth/AuthExperience";
 
 export default function AuthLayout({
   children,
@@ -41,6 +43,13 @@ export default function AuthLayout({
         id="main-content"
         className="relative z-10 flex flex-1 items-center justify-center px-3 pt-1 pb-3 sm:px-6 sm:pb-5"
       >
+        <Suspense
+          fallback={
+            <div className="h-[520px] w-full max-w-[1040px] rounded-[24px] sm:rounded-[30px] border border-[#102B21]/10 bg-[#FFFDF6]" />
+          }
+        >
+          <AuthExperience />
+        </Suspense>
         {children}
       </main>
     </div>

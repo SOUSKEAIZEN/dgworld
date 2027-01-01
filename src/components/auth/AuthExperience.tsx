@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useOptimistic, useState, useTransition } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, LayoutGroup, m, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
@@ -14,34 +14,37 @@ import {
   User,
 } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
-import { EDITORIAL_EASE } from "@/components/motion/MotionPrimitives";
 import { AuthProductShowcase } from "@/components/auth/AuthProductShowcase";
 
-interface AuthExperienceProps {
-  initialMode: "login" | "signup";
-}
-
-const MODE_PILL_SPRING = {
+const AUTH_PILL_SPRING = {
   type: "spring" as const,
-  stiffness: 360,
+  stiffness: 320,
   damping: 30,
   mass: 0.8,
 };
 
 const FORM_VARIANTS = {
-  enter: (dir: number) => ({ opacity: 0, x: dir * 24 }),
+  enter: (dir: number) => ({ opacity: 0, x: dir * 22 }),
   center: { opacity: 1, x: 0 },
-  exit: (dir: number) => ({ opacity: 0, x: dir * -24 }),
+  exit: (dir: number) => ({ opacity: 0, x: dir * -22 }),
 };
 
-export function AuthExperience({ initialMode }: AuthExperienceProps) {
+export function AuthExperience() {
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const prefersReducedMotion = useReducedMotion();
 
-  const [mode, setMode] = useState<"login" | "signup">(initialMode);
-  const [slideDir, setSlideDir] = useState<number>(
-    initialMode === "signup" ? 1 : -1
+  const routeMode: "login" | "signup" = pathname?.startsWith("/signup")
+    ? "signup"
+    : "login";
+
+  const [optimisticMode, setOptimisticMode] = useOptimistic(routeMode);
+  const [, startNavTransition] = useTransition();
+  const mode = optimisticMode;
+
+  const [hoveredMode, setHoveredMode] = useState<"login" | "signup" | null>(
+    null
   );
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
@@ -64,15 +67,26 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
       ? rawReturnTo
       : "/";
 
+  // Prefetch alternate auth route so route-backed pill switches run instantaneously
+  useEffect(() => {
+    router.prefetch("/login");
+    router.prefetch("/signup");
+  }, [router]);
+
+  const slideDir = mode === "signup" ? 1 : -1;
+  const pillTarget = hoveredMode ?? mode;
+
   const switchMode = (nextMode: "login" | "signup") => {
+    setHoveredMode(null);
     if (nextMode === mode) return;
     setErrorMsg(null);
-    setSlideDir(nextMode === "signup" ? 1 : -1);
-    setMode(nextMode);
     const qs = rawReturnTo
       ? `?returnTo=${encodeURIComponent(safeReturnTo)}`
       : "";
-    router.replace(`/${nextMode}${qs}`, { scroll: false });
+    startNavTransition(() => {
+      setOptimisticMode(nextMode);
+      router.push(`/${nextMode}${qs}`, { scroll: false });
+    });
   };
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
@@ -105,12 +119,13 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
       });
       setPassword("");
       setConfirmPassword("");
-      setSlideDir(-1);
-      setMode("login");
       const qs = rawReturnTo
         ? `?returnTo=${encodeURIComponent(safeReturnTo)}`
         : "";
-      router.push(`/login${qs}`);
+      startNavTransition(() => {
+        setOptimisticMode("login");
+        router.push(`/login${qs}`, { scroll: false });
+      });
     } finally {
       setSubmitting(false);
     }
@@ -164,42 +179,77 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
 
         {/* RIGHT PANEL: Opaque Warm Cream Form (consistent height avoids jumps) */}
         <div className="flex flex-col justify-center bg-[#FFFDF6] px-4 py-3.5 sm:px-7 sm:py-5 lg:col-span-6 lg:px-8 lg:py-6">
-          {/* Animated Liquid Pill Switch: Sign in <-> Create account */}
+          {/* Persistent Navbar-Style Liquid-Glass Floating Pill Toggle */}
           <div className="flex items-center justify-between gap-3">
             <LayoutGroup id="auth-mode-switch">
-              <div className="inline-flex rounded-full bg-[#F7F0DF] p-1 border border-[#102B21]/10 shadow-[inset_0_1px_2px_rgba(13,44,31,0.04)]">
+              <div
+                data-testid="auth-mode-switch"
+                role="group"
+                aria-label="Authentication mode"
+                onMouseLeave={() => setHoveredMode(null)}
+                onBlurCapture={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                    setHoveredMode(null);
+                  }
+                }}
+                className="relative inline-flex items-center gap-1 rounded-full border border-[#102B21]/10 bg-gradient-to-b from-[#F5EEDB] to-[#F9F4E6] p-1 shadow-[inset_0_1px_3px_rgba(13,44,31,0.06),0_1px_0_rgba(255,255,255,0.85)]"
+              >
                 {(
                   [
                     { key: "login", label: "Sign in" },
                     { key: "signup", label: "Create account" },
                   ] as const
                 ).map((tab) => {
-                  const active = mode === tab.key;
+                  const isActiveRoute = mode === tab.key;
+                  const showPill = pillTarget === tab.key;
                   return (
                     <button
                       key={tab.key}
                       type="button"
+                      aria-pressed={isActiveRoute}
+                      onPointerEnter={(e) => {
+                        if (e.pointerType === "mouse") {
+                          setHoveredMode(tab.key);
+                        }
+                      }}
+                      onFocus={(e) => {
+                        if (e.currentTarget.matches(":focus-visible")) {
+                          setHoveredMode(tab.key);
+                        }
+                      }}
                       onClick={() => switchMode(tab.key)}
-                      className={`relative min-h-[34px] rounded-full px-4 text-[13px] font-semibold transition-colors duration-150 cursor-pointer ${
-                        active
+                      className={`relative min-h-[34px] rounded-full px-4 py-1 text-[13px] font-semibold leading-none transition-colors duration-150 cursor-pointer ${
+                        showPill
                           ? "text-[#FFF9EB]"
                           : "text-[#465D50] hover:text-[#0D2C1F]"
                       }`}
                     >
-                      {active && (
+                      {showPill && (
                         <m.span
                           layoutId="auth-mode-pill"
+                          data-testid="auth-mode-pill"
                           aria-hidden="true"
                           initial={false}
                           transition={
                             prefersReducedMotion
                               ? { duration: 0.01 }
-                              : MODE_PILL_SPRING
+                              : AUTH_PILL_SPRING
                           }
-                          className="absolute inset-0 z-0 rounded-full bg-[#0D2C1F] shadow-[inset_0_1px_0_rgba(255,255,255,0.20),0_3px_10px_rgba(13,44,31,0.18)]"
-                        />
+                          className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-full bg-gradient-to-b from-[#1A513B] via-[#103828] to-[#0B281C] border border-[#97CFB8]/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.34),inset_0_-1px_0_rgba(13,44,31,0.45),0_4px_14px_rgba(13,44,31,0.24)]"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-x-3 top-[1px] h-[1px] rounded-full bg-gradient-to-r from-white/15 via-white/70 to-white/15"
+                          />
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(151,207,184,0.26),transparent_65%)]"
+                          />
+                        </m.span>
                       )}
-                      <span className="relative z-10">{tab.label}</span>
+                      <span className="relative z-10 whitespace-nowrap">
+                        {tab.label}
+                      </span>
                     </button>
                   );
                 })}
@@ -241,9 +291,9 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
             </div>
           )}
 
-          {/* Smooth Horizontal Form Stage (overflow-x-clip prevents animation scrollbars; stable desktop stage height prevents jumps) */}
-          <div className="mt-3 sm:mt-3.5 overflow-x-clip lg:min-h-[348px] flex flex-col justify-center">
-            <AnimatePresence mode="wait" initial={false} custom={slideDir}>
+          {/* Synchronized Horizontal Form Stage (popLayout overlaps exit cleanly in lockstep with pill spring) */}
+          <div className="relative mt-3 sm:mt-3.5 overflow-x-clip lg:min-h-[348px] flex flex-col justify-center">
+            <AnimatePresence mode="popLayout" initial={false} custom={slideDir}>
               {mode === "login" ? (
                 <m.form
                   key="login-panel"
@@ -251,10 +301,21 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
                   variants={prefersReducedMotion ? undefined : FORM_VARIANTS}
                   initial={prefersReducedMotion ? { opacity: 1 } : "enter"}
                   animate="center"
-                  exit={prefersReducedMotion ? { opacity: 0 } : "exit"}
-                  transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
+                  exit={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : {
+                          ...FORM_VARIANTS.exit(slideDir),
+                          transition: { duration: 0.16, ease: "easeOut" },
+                        }
+                  }
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0.01 }
+                      : AUTH_PILL_SPRING
+                  }
                   onSubmit={handleLoginSubmit}
-                  className="space-y-3"
+                  className="w-full space-y-3"
                 >
                   <h2 className="font-serif text-[23px] sm:text-[24px] leading-tight text-[#0D2C1F]">
                     Sign in to demo account
@@ -398,10 +459,21 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
                   variants={prefersReducedMotion ? undefined : FORM_VARIANTS}
                   initial={prefersReducedMotion ? { opacity: 1 } : "enter"}
                   animate="center"
-                  exit={prefersReducedMotion ? { opacity: 0 } : "exit"}
-                  transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
+                  exit={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : {
+                          ...FORM_VARIANTS.exit(slideDir),
+                          transition: { duration: 0.16, ease: "easeOut" },
+                        }
+                  }
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0.01 }
+                      : AUTH_PILL_SPRING
+                  }
                   onSubmit={handleSignupSubmit}
-                  className="space-y-2.5"
+                  className="w-full space-y-2.5"
                 >
                   <h2 className="font-serif text-[23px] sm:text-[24px] leading-tight text-[#0D2C1F]">
                     Create demo profile

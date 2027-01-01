@@ -343,14 +343,76 @@ test.describe("DG World comprehensive storefront journeys", () => {
     expect(authImgs.length).toBe(3);
     expect(authImgs.every((i) => i.ok)).toBe(true);
 
-    await page.getByRole("button", { name: "Create account", exact: true }).click();
+    const authSwitch = page.getByTestId("auth-mode-switch");
+    const signInTab = authSwitch.getByRole("button", { name: "Sign in", exact: true });
+    const createAccountTab = authSwitch.getByRole("button", {
+      name: "Create account",
+      exact: true,
+    });
+    const authPill = page.getByTestId("auth-mode-pill");
+    await expect(authPill).toHaveCount(1);
+
+    // Floating pill glides on hover and dynamically widens to match Create account
+    const signInPillBox = await authPill.boundingBox();
+    await createAccountTab.hover();
+    await expect.poll(async () => {
+      const p = await authPill.boundingBox();
+      const target = await createAccountTab.boundingBox();
+      if (!p || !target) return 999;
+      return Math.abs(p.x - target.x) + Math.abs(p.width - target.width);
+    }).toBeLessThan(6);
+    const hoveredCreatePillBox = await authPill.boundingBox();
+    expect(hoveredCreatePillBox?.width ?? 0).toBeGreaterThan(
+      (signInPillBox?.width ?? 0) + 20
+    );
+
+    // Leaving toggle restores active emerald pill back to Sign in
+    await page.mouse.move(10, 420);
+    await expect.poll(async () => {
+      const p = await authPill.boundingBox();
+      const target = await signInTab.boundingBox();
+      if (!p || !target) return 999;
+      return Math.abs(p.x - target.x) + Math.abs(p.width - target.width);
+    }).toBeLessThan(6);
+
+    await createAccountTab.click();
     await expect(page).toHaveURL(/\/signup/);
     await expect(page.getByRole("heading", { name: "Create demo profile" })).toBeVisible();
+    await expect(authPill).toHaveCount(1);
+    await expect.poll(async () => {
+      const p = await authPill.boundingBox();
+      const target = await createAccountTab.boundingBox();
+      if (!p || !target) return 999;
+      return Math.abs(p.x - target.x) + Math.abs(p.width - target.width);
+    }).toBeLessThan(6);
+
     const afterSwitchH = await page.evaluate(() => ({
       scrollH: document.documentElement.scrollHeight,
       innerH: window.innerHeight,
     }));
     expect(afterSwitchH.scrollH).toBeLessThanOrEqual(afterSwitchH.innerH);
+
+    // Browser Back/Forward keeps pill synchronized without flickering or disappearing
+    await page.goBack();
+    await expect(page).toHaveURL(/\/login/);
+    await expect(page.getByRole("heading", { name: "Sign in to demo account" })).toBeVisible();
+    await expect(authPill).toHaveCount(1);
+    await expect.poll(async () => {
+      const p = await authPill.boundingBox();
+      const target = await signInTab.boundingBox();
+      if (!p || !target) return 999;
+      return Math.abs(p.x - target.x) + Math.abs(p.width - target.width);
+    }).toBeLessThan(6);
+
+    await page.goForward();
+    await expect(page).toHaveURL(/\/signup/);
+    await expect(authPill).toHaveCount(1);
+    await expect.poll(async () => {
+      const p = await authPill.boundingBox();
+      const target = await createAccountTab.boundingBox();
+      if (!p || !target) return 999;
+      return Math.abs(p.x - target.x) + Math.abs(p.width - target.width);
+    }).toBeLessThan(6);
 
     // Storefront routes must not render any Back to top button
     for (const storePath of [
