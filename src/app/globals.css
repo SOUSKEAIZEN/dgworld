@@ -449,8 +449,140 @@ body {
 }
 
 .hero-paused .ambient-orb,
-:root[data-tab-hidden="true"] .ambient-orb {
+:root[data-tab-hidden="true"] .ambient-orb,
+:root[data-tab-hidden="true"] .auth-mesh-blob-a,
+:root[data-tab-hidden="true"] .auth-mesh-blob-b,
+:root[data-tab-hidden="true"] .auth-float-a,
+:root[data-tab-hidden="true"] .auth-float-b,
+:root[data-tab-hidden="true"] .auth-float-c,
+:root[data-tab-hidden="true"] .auth-glass-sheen::before {
   animation-play-state: paused;
+}
+
+/* Auth Showroom Immersive Background & 3D Liquid-Glass Effects */
+.auth-immersive-bg {
+  background:
+    radial-gradient(ellipse 68% 58% at 18% 22%, rgba(151, 207, 184, 0.36), transparent 56%),
+    radial-gradient(ellipse 60% 52% at 86% 78%, rgba(236, 227, 206, 0.72), transparent 54%),
+    radial-gradient(ellipse 46% 42% at 52% 48%, rgba(255, 252, 245, 0.85), transparent 62%),
+    linear-gradient(135deg, #FFFCF5 0%, #FFF9EB 46%, #EAF1E7 100%);
+}
+
+@keyframes authMeshDriftA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(28px, -18px, 0) scale(1.04);
+  }
+}
+
+@keyframes authMeshDriftB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-24px, 20px, 0) scale(1.03);
+  }
+}
+
+.auth-mesh-blob-a {
+  animation: authMeshDriftA 22s ease-in-out infinite;
+}
+
+.auth-mesh-blob-b {
+  animation: authMeshDriftB 26s ease-in-out infinite;
+}
+
+.auth-geo-shape {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.44), rgba(255, 255, 255, 0.12));
+  border: 1px solid rgba(34, 115, 81, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.auth-glass-card {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.28) 0%, rgba(15, 50, 35, 0.52) 100%);
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  box-shadow:
+    0 20px 42px rgba(4, 18, 12, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    inset 0 -1px 0 rgba(151, 207, 184, 0.14);
+  overflow: hidden;
+}
+
+@keyframes authGlassSheen {
+  0%, 58% {
+    transform: translate3d(-150%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+  72% {
+    opacity: 0.55;
+  }
+  88%, 100% {
+    transform: translate3d(240%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.auth-glass-sheen {
+  overflow: hidden;
+}
+
+.auth-glass-sheen::before {
+  content: "";
+  position: absolute;
+  inset: -12% 0;
+  width: 44%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.36) 50%,
+    transparent 100%
+  );
+  transform: translate3d(-150%, 0, 0) skewX(-18deg);
+  animation: authGlassSheen 9s ease-in-out infinite;
+  animation-delay: inherit;
+}
+
+@keyframes authFloatA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0) rotate(0.7deg);
+  }
+}
+
+@keyframes authFloatB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, 5px, 0) rotate(-1deg);
+  }
+}
+
+@keyframes authFloatC {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) rotate(0.9deg);
+  }
+}
+
+.auth-float-a {
+  animation: authFloatA 7.5s ease-in-out infinite;
+}
+
+.auth-float-b {
+  animation: authFloatB 9s ease-in-out infinite;
+}
+
+.auth-float-c {
+  animation: authFloatC 10.5s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

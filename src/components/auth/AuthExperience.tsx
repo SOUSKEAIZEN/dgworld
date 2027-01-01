@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { AnimatePresence, LayoutGroup, m, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
   CheckCircle2,
@@ -15,10 +15,24 @@ import {
 } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { EDITORIAL_EASE } from "@/components/motion/MotionPrimitives";
+import { AuthProductShowcase } from "@/components/auth/AuthProductShowcase";
 
 interface AuthExperienceProps {
   initialMode: "login" | "signup";
 }
+
+const MODE_PILL_SPRING = {
+  type: "spring" as const,
+  stiffness: 360,
+  damping: 30,
+  mass: 0.8,
+};
+
+const FORM_VARIANTS = {
+  enter: (dir: number) => ({ opacity: 0, x: dir * 24 }),
+  center: { opacity: 1, x: 0 },
+  exit: (dir: number) => ({ opacity: 0, x: dir * -24 }),
+};
 
 export function AuthExperience({ initialMode }: AuthExperienceProps) {
   const router = useRouter();
@@ -26,6 +40,9 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
   const prefersReducedMotion = useReducedMotion();
 
   const [mode, setMode] = useState<"login" | "signup">(initialMode);
+  const [slideDir, setSlideDir] = useState<number>(
+    initialMode === "signup" ? 1 : -1
+  );
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -48,7 +65,9 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
       : "/";
 
   const switchMode = (nextMode: "login" | "signup") => {
+    if (nextMode === mode) return;
     setErrorMsg(null);
+    setSlideDir(nextMode === "signup" ? 1 : -1);
     setMode(nextMode);
     const qs = rawReturnTo
       ? `?returnTo=${encodeURIComponent(safeReturnTo)}`
@@ -86,6 +105,7 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
       });
       setPassword("");
       setConfirmPassword("");
+      setSlideDir(-1);
       setMode("login");
       const qs = rawReturnTo
         ? `?returnTo=${encodeURIComponent(safeReturnTo)}`
@@ -97,72 +117,98 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
   };
 
   return (
-    <div className="surface-opaque w-full max-w-[920px] overflow-hidden rounded-[24px] sm:rounded-[28px]">
+    <div className="w-full max-w-[1040px] overflow-hidden rounded-[24px] sm:rounded-[30px] border border-[#102B21]/10 bg-[#FFFDF6] shadow-[0_28px_80px_rgba(13,44,31,0.13),0_6px_20px_rgba(13,44,31,0.06)]">
       <div className="grid grid-cols-1 lg:grid-cols-12">
-        {/* LEFT PANEL: Animated Emerald Welcome Showcase (compact header on mobile) */}
-        <div className="relative flex flex-col justify-center overflow-hidden bg-gradient-to-br from-[#0D2C1F] via-[#143D2C] to-[#227351] px-5 py-4 sm:px-7 sm:py-5 lg:col-span-5 lg:p-9 text-[#FFF9EB]">
-          {/* Decorative animated glass orbs & frame layers */}
+        {/* LEFT PANEL: Immersive Emerald Showroom + 3D Product Trio */}
+        <div className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0B251A] via-[#123929] to-[#1E6347] px-4 py-3 sm:px-7 sm:py-4 lg:col-span-6 lg:px-8 lg:py-7 text-[#FFF9EB]">
+          {/* Soft subtle emerald depth lights inside showroom panel */}
           <div
             aria-hidden="true"
-            className="ambient-orb pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full bg-[#97CFB8]/16 blur-2xl"
+            className="ambient-orb pointer-events-none absolute -top-14 -right-12 h-44 w-44 rounded-full bg-[#97CFB8]/16 blur-2xl"
           />
           <div
             aria-hidden="true"
-            className="ambient-orb pointer-events-none hidden lg:block absolute -bottom-16 -left-14 h-48 w-48 rounded-full bg-[#97CFB8]/12 blur-2xl"
+            className="ambient-orb pointer-events-none hidden lg:block absolute -bottom-16 -left-14 h-52 w-52 rounded-full bg-[#97CFB8]/12 blur-3xl"
           />
 
-          <div className="relative z-10 flex items-center justify-between gap-4 lg:block">
-            <h1 className="font-serif text-[clamp(24px,3.2vw,38px)] font-medium leading-[1.08] tracking-[-0.03em]">
-              Welcome to{" "}
-              <br className="hidden lg:block" />
-              <em className="italic font-normal text-[#97CFB8]">
-                your digital world.
-              </em>
-            </h1>
-
-            {/* Minimal architectural translucent glass layers (desktop only) */}
-            <div
-              aria-hidden="true"
-              className="hidden lg:block mt-7 relative h-24 w-44"
-            >
-              <div className="absolute inset-0 translate-x-3 translate-y-2 rotate-3 rounded-[18px] border border-[#97CFB8]/22 bg-[#FFF9EB]/6" />
-              <div className="absolute inset-0 -rotate-2 rounded-[18px] border border-[#97CFB8]/30 bg-gradient-to-br from-[#FFF9EB]/14 to-[#97CFB8]/8 shadow-lg" />
+          <div className="relative z-10 flex items-center justify-between gap-3 lg:block">
+            <div>
+              <span className="hidden lg:inline-block font-mono text-[11px] uppercase tracking-[0.12em] text-[#97CFB8]/90 mb-2">
+                Digital Software Boutique
+              </span>
+              <h1 className="font-serif text-[clamp(22px,3vw,38px)] font-medium leading-[1.06] tracking-[-0.03em]">
+                Welcome to{" "}
+                <br className="hidden lg:block" />
+                <em className="italic font-normal text-[#97CFB8]">
+                  your digital world.
+                </em>
+              </h1>
+              <p className="hidden lg:block mt-2.5 max-w-[380px] text-[14px] leading-[1.55] text-[#CBE0D4]">
+                Curated Windows, Microsoft Office and Server software ready for your workspace.
+              </p>
             </div>
+
+            {/* Mobile compact layered miniature / Desktop 3D Product Trio */}
+            <div className="lg:mt-4">
+              <AuthProductShowcase mode={mode} />
+            </div>
+          </div>
+
+          <div className="relative z-10 hidden lg:flex items-center justify-between border-t border-[#97CFB8]/15 pt-3 font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#CBE0D4]/80">
+            <span>Windows · Office · Server</span>
+            <span className="text-[#97CFB8]">
+              {mode === "login" ? "Account access" : "Profile setup"}
+            </span>
           </div>
         </div>
 
         {/* RIGHT PANEL: Opaque Warm Cream Form (consistent height avoids jumps) */}
-        <div className="flex flex-col justify-center bg-[#FFFDF6] px-5 py-4 sm:px-7 sm:py-5 lg:col-span-7 lg:px-8 lg:py-6">
-          {/* Sign in / Create account Switch */}
+        <div className="flex flex-col justify-center bg-[#FFFDF6] px-4 py-3.5 sm:px-7 sm:py-5 lg:col-span-6 lg:px-8 lg:py-6">
+          {/* Animated Liquid Pill Switch: Sign in <-> Create account */}
           <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex rounded-full bg-[#F7F0DF] p-1 border border-[#102B21]/10">
-              <button
-                type="button"
-                onClick={() => switchMode("login")}
-                className={`min-h-[34px] rounded-full px-4 text-[13px] font-semibold transition-all duration-150 cursor-pointer ${
-                  mode === "login"
-                    ? "bg-[#0D2C1F] text-[#FFF9EB] shadow-xs"
-                    : "text-[#465D50] hover:text-[#0D2C1F]"
-                }`}
-              >
-                Sign in
-              </button>
-              <button
-                type="button"
-                onClick={() => switchMode("signup")}
-                className={`min-h-[34px] rounded-full px-4 text-[13px] font-semibold transition-all duration-150 cursor-pointer ${
-                  mode === "signup"
-                    ? "bg-[#0D2C1F] text-[#FFF9EB] shadow-xs"
-                    : "text-[#465D50] hover:text-[#0D2C1F]"
-                }`}
-              >
-                Create account
-              </button>
-            </div>
+            <LayoutGroup id="auth-mode-switch">
+              <div className="inline-flex rounded-full bg-[#F7F0DF] p-1 border border-[#102B21]/10 shadow-[inset_0_1px_2px_rgba(13,44,31,0.04)]">
+                {(
+                  [
+                    { key: "login", label: "Sign in" },
+                    { key: "signup", label: "Create account" },
+                  ] as const
+                ).map((tab) => {
+                  const active = mode === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => switchMode(tab.key)}
+                      className={`relative min-h-[34px] rounded-full px-4 text-[13px] font-semibold transition-colors duration-150 cursor-pointer ${
+                        active
+                          ? "text-[#FFF9EB]"
+                          : "text-[#465D50] hover:text-[#0D2C1F]"
+                      }`}
+                    >
+                      {active && (
+                        <m.span
+                          layoutId="auth-mode-pill"
+                          aria-hidden="true"
+                          initial={false}
+                          transition={
+                            prefersReducedMotion
+                              ? { duration: 0.01 }
+                              : MODE_PILL_SPRING
+                          }
+                          className="absolute inset-0 z-0 rounded-full bg-[#0D2C1F] shadow-[inset_0_1px_0_rgba(255,255,255,0.20),0_3px_10px_rgba(13,44,31,0.18)]"
+                        />
+                      )}
+                      <span className="relative z-10">{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </LayoutGroup>
           </div>
 
           {/* Single Compact Demo Credential Warning */}
-          <div className="mt-3 flex items-center gap-2 rounded-[12px] bg-[#DDE9DF]/65 border border-[#227351]/20 px-3 py-2 text-[12px] leading-snug text-[#0D2C1F]">
+          <div className="mt-2.5 sm:mt-3 flex items-center gap-2 rounded-[12px] bg-[#DDE9DF]/65 border border-[#227351]/20 px-3 py-1.5 sm:py-2 text-[12px] leading-snug text-[#0D2C1F]">
             <Info
               className="h-3.5 w-3.5 shrink-0 text-[#227351]"
               aria-hidden="true"
@@ -176,7 +222,7 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
           {pendingSignupNotice && mode === "login" && (
             <div
               role="status"
-              className="mt-2.5 flex items-center gap-2 rounded-[12px] bg-[#0D2C1F] px-3 py-2 text-[12px] text-[#FFF9EB]"
+              className="mt-2 flex items-center gap-2 rounded-[12px] bg-[#0D2C1F] px-3 py-2 text-[12px] text-[#FFF9EB]"
             >
               <CheckCircle2
                 className="h-3.5 w-3.5 shrink-0 text-[#97CFB8]"
@@ -189,34 +235,28 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
           {errorMsg && (
             <div
               role="alert"
-              className="mt-2.5 rounded-[12px] bg-[#F7F0DF] border border-[#227351]/30 px-3 py-2 text-[12.5px] font-semibold text-[#0D2C1F]"
+              className="mt-2 rounded-[12px] bg-[#F7F0DF] border border-[#227351]/30 px-3 py-2 text-[12.5px] font-semibold text-[#0D2C1F]"
             >
               {errorMsg}
             </div>
           )}
 
-          {/* Smooth Horizontal Form Stage (overflow-x-clip prevents animation scrollbars; fixed desktop stage height prevents jumps) */}
-          <div className="mt-3.5 overflow-x-clip lg:min-h-[348px] flex flex-col justify-center">
-            <AnimatePresence mode="wait" initial={false}>
+          {/* Smooth Horizontal Form Stage (overflow-x-clip prevents animation scrollbars; stable desktop stage height prevents jumps) */}
+          <div className="mt-3 sm:mt-3.5 overflow-x-clip lg:min-h-[348px] flex flex-col justify-center">
+            <AnimatePresence mode="wait" initial={false} custom={slideDir}>
               {mode === "login" ? (
                 <m.form
                   key="login-panel"
+                  custom={slideDir}
+                  variants={prefersReducedMotion ? undefined : FORM_VARIANTS}
+                  initial={prefersReducedMotion ? { opacity: 1 } : "enter"}
+                  animate="center"
+                  exit={prefersReducedMotion ? { opacity: 0 } : "exit"}
+                  transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
                   onSubmit={handleLoginSubmit}
-                  initial={
-                    prefersReducedMotion
-                      ? { opacity: 1 }
-                      : { opacity: 0, x: -16 }
-                  }
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={
-                    prefersReducedMotion
-                      ? { opacity: 0 }
-                      : { opacity: 0, x: 16 }
-                  }
-                  transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
                   className="space-y-3"
                 >
-                  <h2 className="font-serif text-[24px] leading-tight text-[#0D2C1F]">
+                  <h2 className="font-serif text-[23px] sm:text-[24px] leading-tight text-[#0D2C1F]">
                     Sign in to demo account
                   </h2>
 
@@ -234,10 +274,25 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
                           : "border-[#102B21]/14"
                       }`}
                     >
-                      <Mail
-                        className="ml-3 h-4 w-4 text-[#465D50]"
-                        aria-hidden="true"
-                      />
+                      <m.span
+                        animate={
+                          !prefersReducedMotion &&
+                          focusedField === "login-email"
+                            ? { scale: 1.08 }
+                            : { scale: 1 }
+                        }
+                        transition={{ type: "spring", stiffness: 420, damping: 24 }}
+                        className="ml-3 flex items-center"
+                      >
+                        <Mail
+                          className={`h-4 w-4 transition-colors ${
+                            focusedField === "login-email"
+                              ? "text-[#227351]"
+                              : "text-[#465D50]"
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </m.span>
                       <input
                         id="login-email"
                         type="email"
@@ -247,7 +302,7 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
                         onBlur={() => setFocusedField(null)}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="demo@dgworld.example"
-                        className="min-h-[42px] w-full bg-transparent px-3 text-[14.5px] text-[#102B21] placeholder:text-[#536358]/70 focus:outline-none"
+                        className="min-h-[40px] sm:min-h-[42px] w-full bg-transparent px-3 text-[14.5px] text-[#102B21] placeholder:text-[#536358]/70 focus:outline-none"
                       />
                     </div>
                   </div>
@@ -266,10 +321,25 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
                           : "border-[#102B21]/14"
                       }`}
                     >
-                      <Lock
-                        className="ml-3 h-4 w-4 text-[#465D50]"
-                        aria-hidden="true"
-                      />
+                      <m.span
+                        animate={
+                          !prefersReducedMotion &&
+                          focusedField === "login-password"
+                            ? { scale: 1.08 }
+                            : { scale: 1 }
+                        }
+                        transition={{ type: "spring", stiffness: 420, damping: 24 }}
+                        className="ml-3 flex items-center"
+                      >
+                        <Lock
+                          className={`h-4 w-4 transition-colors ${
+                            focusedField === "login-password"
+                              ? "text-[#227351]"
+                              : "text-[#465D50]"
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </m.span>
                       <input
                         id="login-password"
                         type={showPassword ? "text" : "password"}
@@ -279,7 +349,7 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
                         onBlur={() => setFocusedField(null)}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Leave blank for demo login"
-                        className="min-h-[42px] w-full bg-transparent px-3 text-[14.5px] text-[#102B21] placeholder:text-[#536358]/70 focus:outline-none"
+                        className="min-h-[40px] sm:min-h-[42px] w-full bg-transparent px-3 text-[14.5px] text-[#102B21] placeholder:text-[#536358]/70 focus:outline-none"
                       />
                       <button
                         type="button"
@@ -298,14 +368,17 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
                     </div>
                   </div>
 
-                  <button
+                  <m.button
                     type="submit"
                     disabled={submitting}
-                    className="btn-accent mt-1 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full px-6 text-[14.5px] font-semibold cursor-pointer"
+                    whileHover={prefersReducedMotion ? undefined : { y: -1 }}
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
+                    transition={{ type: "spring", stiffness: 420, damping: 26 }}
+                    className="btn-accent mt-1 flex min-h-[44px] sm:min-h-[46px] w-full items-center justify-center gap-2 rounded-full px-6 text-[14.5px] font-semibold cursor-pointer"
                   >
                     {submitting ? "Signing in..." : "Login (Demo Session)"}
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
+                  </m.button>
 
                   <p className="text-center text-[13px] text-[#465D50]">
                     Need a demo profile?{" "}
@@ -321,22 +394,16 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
               ) : (
                 <m.form
                   key="signup-panel"
+                  custom={slideDir}
+                  variants={prefersReducedMotion ? undefined : FORM_VARIANTS}
+                  initial={prefersReducedMotion ? { opacity: 1 } : "enter"}
+                  animate="center"
+                  exit={prefersReducedMotion ? { opacity: 0 } : "exit"}
+                  transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
                   onSubmit={handleSignupSubmit}
-                  initial={
-                    prefersReducedMotion
-                      ? { opacity: 1 }
-                      : { opacity: 0, x: 16 }
-                  }
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={
-                    prefersReducedMotion
-                      ? { opacity: 0 }
-                      : { opacity: 0, x: -16 }
-                  }
-                  transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
                   className="space-y-2.5"
                 >
-                  <h2 className="font-serif text-[24px] leading-tight text-[#0D2C1F]">
+                  <h2 className="font-serif text-[23px] sm:text-[24px] leading-tight text-[#0D2C1F]">
                     Create demo profile
                   </h2>
 
@@ -354,10 +421,25 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
                           : "border-[#102B21]/14"
                       }`}
                     >
-                      <User
-                        className="ml-3 h-4 w-4 text-[#465D50]"
-                        aria-hidden="true"
-                      />
+                      <m.span
+                        animate={
+                          !prefersReducedMotion &&
+                          focusedField === "signup-name"
+                            ? { scale: 1.08 }
+                            : { scale: 1 }
+                        }
+                        transition={{ type: "spring", stiffness: 420, damping: 24 }}
+                        className="ml-3 flex items-center"
+                      >
+                        <User
+                          className={`h-4 w-4 transition-colors ${
+                            focusedField === "signup-name"
+                              ? "text-[#227351]"
+                              : "text-[#465D50]"
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </m.span>
                       <input
                         id="signup-name"
                         type="text"
@@ -367,7 +449,7 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
                         onBlur={() => setFocusedField(null)}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="Aarav Sharma"
-                        className="min-h-[40px] w-full bg-transparent px-3 text-[14.5px] text-[#102B21] placeholder:text-[#536358]/70 focus:outline-none"
+                        className="min-h-[38px] sm:min-h-[40px] w-full bg-transparent px-3 text-[14.5px] text-[#102B21] placeholder:text-[#536358]/70 focus:outline-none"
                       />
                     </div>
                   </div>
@@ -386,10 +468,25 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
                           : "border-[#102B21]/14"
                       }`}
                     >
-                      <Mail
-                        className="ml-3 h-4 w-4 text-[#465D50]"
-                        aria-hidden="true"
-                      />
+                      <m.span
+                        animate={
+                          !prefersReducedMotion &&
+                          focusedField === "signup-email"
+                            ? { scale: 1.08 }
+                            : { scale: 1 }
+                        }
+                        transition={{ type: "spring", stiffness: 420, damping: 24 }}
+                        className="ml-3 flex items-center"
+                      >
+                        <Mail
+                          className={`h-4 w-4 transition-colors ${
+                            focusedField === "signup-email"
+                              ? "text-[#227351]"
+                              : "text-[#465D50]"
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </m.span>
                       <input
                         id="signup-email"
                         type="email"
@@ -399,12 +496,12 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
                         onBlur={() => setFocusedField(null)}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="demo@dgworld.example"
-                        className="min-h-[40px] w-full bg-transparent px-3 text-[14.5px] text-[#102B21] placeholder:text-[#536358]/70 focus:outline-none"
+                        className="min-h-[38px] sm:min-h-[40px] w-full bg-transparent px-3 text-[14.5px] text-[#102B21] placeholder:text-[#536358]/70 focus:outline-none"
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-2 sm:gap-2.5 sm:grid-cols-2">
                     <div>
                       <label
                         htmlFor="signup-password"
@@ -428,7 +525,7 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
                           onBlur={() => setFocusedField(null)}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="Optional input"
-                          className="min-h-[40px] w-full bg-transparent pl-3 pr-1 text-[14.5px] text-[#102B21] placeholder:text-[#536358]/70 focus:outline-none"
+                          className="min-h-[38px] sm:min-h-[40px] w-full bg-transparent pl-3 pr-1 text-[14.5px] text-[#102B21] placeholder:text-[#536358]/70 focus:outline-none"
                         />
                         <button
                           type="button"
@@ -470,7 +567,7 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
                           onBlur={() => setFocusedField(null)}
                           onChange={(e) => setConfirmPassword(e.target.value)}
                           placeholder="Confirm input"
-                          className="min-h-[40px] w-full bg-transparent pl-3 pr-1 text-[14.5px] text-[#102B21] placeholder:text-[#536358]/70 focus:outline-none"
+                          className="min-h-[38px] sm:min-h-[40px] w-full bg-transparent pl-3 pr-1 text-[14.5px] text-[#102B21] placeholder:text-[#536358]/70 focus:outline-none"
                         />
                         <button
                           type="button"
@@ -490,14 +587,17 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
                     </div>
                   </div>
 
-                  <button
+                  <m.button
                     type="submit"
                     disabled={submitting}
-                    className="btn-accent mt-1 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full px-6 text-[14.5px] font-semibold cursor-pointer"
+                    whileHover={prefersReducedMotion ? undefined : { y: -1 }}
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
+                    transition={{ type: "spring", stiffness: 420, damping: 26 }}
+                    className="btn-accent mt-1 flex min-h-[44px] sm:min-h-[46px] w-full items-center justify-center gap-2 rounded-full px-6 text-[14.5px] font-semibold cursor-pointer"
                   >
                     {submitting ? "Creating..." : "Create account"}
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
+                  </m.button>
 
                   <p className="text-center text-[13px] text-[#465D50]">
                     Already have a demo profile?{" "}

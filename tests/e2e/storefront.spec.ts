@@ -326,8 +326,23 @@ test.describe("DG World comprehensive storefront journeys", () => {
     }
 
     // Switching Login <-> Signup at 1280x720 stays single-screen without vertical overflow or layout jump
+    // and all 3D showcase local product images render cleanly
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto("/login");
+    const authImgs = await page.locator('[data-testid="auth-product-showcase"] img').evaluateAll(async (imgs) => {
+      const deadline = Date.now() + 3000;
+      while (Date.now() < deadline) {
+        if (imgs.every((el) => (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth > 0)) break;
+        await new Promise((r) => setTimeout(r, 60));
+      }
+      return imgs.map((el) => {
+        const img = el as HTMLImageElement;
+        return { src: img.getAttribute("src") || "", ok: img.complete && img.naturalWidth > 0 };
+      });
+    });
+    expect(authImgs.length).toBe(3);
+    expect(authImgs.every((i) => i.ok)).toBe(true);
+
     await page.getByRole("button", { name: "Create account", exact: true }).click();
     await expect(page).toHaveURL(/\/signup/);
     await expect(page.getByRole("heading", { name: "Create demo profile" })).toBeVisible();
