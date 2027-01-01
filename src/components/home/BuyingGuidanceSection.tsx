@@ -31,17 +31,17 @@ const COMPARISON_ROWS = [
 
 export function BuyingGuidanceSection() {
   return (
-    <section id="buying-guidance" className="below-fold-section py-12 sm:py-16 lg:py-24">
+    <section id="buying-guidance" className="below-fold-section dg-section dg-section-sage">
       <div className="dg-container">
         <RevealSection>
-          <div className="rounded-[32px] border border-[#102B21]/10 bg-[#FFFCF5]/90 p-6 sm:p-10 lg:p-12 shadow-[0_8px_30px_rgba(13,44,31,0.05)]">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-              <div className="max-w-[640px]">
+          <div className="rounded-[28px] border border-[#102B21]/10 bg-[#FFFCF5]/94 p-5 sm:p-8 lg:p-9 shadow-[0_8px_28px_rgba(13,44,31,0.05)]">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-[680px]">
                 <span className="mono-eyebrow">Buying guidance</span>
-                <h2 className="section-heading mt-1.5 text-[#0D2C1F]">
-                  Understanding licence formats before you select
+                <h2 className="section-heading mt-1 text-[#0D2C1F]">
+                  Understanding licence formats
                 </h2>
-                <p className="mt-2.5 text-[15.5px] leading-[1.6] text-[#465D50]">
+                <p className="mt-2 text-[15px] leading-[1.58] text-[#465D50]">
                   We keep Retail, OEM, DVD, and Digital options separate rather
                   than merging them into ambiguous listings so you always know
                   the exact format you are inspecting.
@@ -49,14 +49,14 @@ export function BuyingGuidanceSection() {
               </div>
               <Link
                 href="/support"
-                className="inline-flex shrink-0 items-center gap-2 text-[14px] font-semibold text-[#227351] hover:text-[#0D2C1F]"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#102B21]/14 bg-[#FFFDF6] px-4 py-2 text-[13.5px] font-semibold text-[#0D2C1F] hover:border-[#227351] transition-colors self-start lg:self-end"
               >
                 Visit support guide
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 text-[#227351]" aria-hidden="true" />
               </Link>
             </div>
 
-            <div className="mt-8 overflow-x-auto">
+            <div className="mt-6 overflow-x-auto">
               <table className="w-full min-w-[640px] text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[#102B21]/12 font-mono text-[11px] uppercase tracking-[0.08em] text-[#536358]">

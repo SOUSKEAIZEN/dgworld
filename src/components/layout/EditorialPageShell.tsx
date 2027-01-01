@@ -20,7 +20,7 @@ export function EditorialPageShell({
   children,
 }: EditorialPageShellProps) {
   return (
-    <div className="dg-container pt-4 pb-20 sm:pt-6">
+    <div className="dg-container pt-3 pb-12 sm:pt-4 sm:pb-14">
       <nav aria-label="Breadcrumb" className="mb-5">
         <ol className="flex flex-wrap items-center gap-1.5 text-[13px] text-[#465D50]">
           {breadcrumbs.map((crumb, idx) => (

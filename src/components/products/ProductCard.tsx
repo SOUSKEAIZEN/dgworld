@@ -176,7 +176,7 @@ export function ProductCard({
             </div>
 
             <Link href={productHref} prefetch={false} className="mt-1 block">
-              <h3 className="font-sans text-[16px] sm:text-[17px] font-bold leading-[1.3] text-[#0D2C1F] group-hover:text-[#227351] transition-colors line-clamp-2">
+              <h3 className="font-sans text-[16px] sm:text-[17px] font-bold leading-[1.3] text-[#0D2C1F] group-hover:text-[#227351] transition-colors line-clamp-2 min-h-[2.6em]">
                 {product.name}
               </h3>
             </Link>

@@ -169,10 +169,10 @@ export function SoftwareFinder() {
       id="software-finder"
       onMouseEnter={loadProducts}
       onFocusCapture={loadProducts}
-      className="py-12 sm:py-16 lg:py-24"
+      className="dg-section"
     >
       <div className="dg-container">
-        <div className="glass-surface-strong rounded-[32px] p-6 sm:p-10 lg:p-12">
+        <div className="glass-surface-strong rounded-[28px] p-5 sm:p-8 lg:p-9">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
               <span className="mono-eyebrow">Interactive guided selection</span>
@@ -186,7 +186,7 @@ export function SoftwareFinder() {
             </div>
 
             {/* Step Indicator */}
-            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em]">
+            <div className="flex shrink-0 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em]">
               {[1, 2, 3].map((num) => {
                 const active = step === num;
                 const completed = step > num || showResults;
@@ -198,7 +198,7 @@ export function SoftwareFinder() {
                       setShowResults(false);
                       setStep(num as 1 | 2 | 3);
                     }}
-                    className={`rounded-full px-3.5 py-1.5 transition-colors cursor-pointer ${
+                    className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 transition-colors cursor-pointer ${
                       active
                         ? "bg-[#F27949] text-[#0D2C1F] font-semibold"
                         : completed
@@ -214,7 +214,7 @@ export function SoftwareFinder() {
           </div>
 
           {/* Step Canvas */}
-          <div className="mt-8">
+          <div className="mt-6">
             <AnimatePresence mode="wait">
               {!showResults && step === 1 && (
                 <m.div

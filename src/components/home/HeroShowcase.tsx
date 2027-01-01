@@ -107,7 +107,7 @@ export function HeroShowcase({ heroProducts }: HeroShowcaseProps) {
     <section
       ref={containerRef}
       aria-label="Featured software showcase"
-      className={`relative overflow-hidden pt-4 pb-10 sm:pt-6 sm:pb-12 lg:py-8 ${
+      className={`relative overflow-hidden pt-3 pb-5 sm:pt-4 sm:pb-7 lg:pt-5 lg:pb-8 ${
         !inViewport || paused ? "hero-paused" : ""
       }`}
     >

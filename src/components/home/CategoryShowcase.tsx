@@ -9,27 +9,27 @@ export function CategoryShowcase() {
   const counts = getCategoryCounts();
 
   return (
-    <section id="shop-by-category" className="py-12 sm:py-16 lg:py-20">
+    <section id="shop-by-category" className="dg-section dg-section-divider">
       <div className="dg-container">
         <RevealSection>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <span className="mono-eyebrow">Browse by family</span>
-              <h2 className="section-heading mt-1.5 text-[#0D2C1F]">
+              <h2 className="section-heading mt-1 text-[#0D2C1F]">
                 Shop by category
               </h2>
             </div>
             <Link
               href="/shop"
-              className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#227351] hover:text-[#0D2C1F] transition-colors"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#102B21]/14 bg-[#FFFDF6] px-4 py-2 text-[13.5px] font-semibold text-[#0D2C1F] hover:border-[#227351] transition-colors"
             >
               View all software
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowUpRight className="h-4 w-4 text-[#227351]" aria-hidden="true" />
             </Link>
           </div>
         </RevealSection>
 
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="dg-section-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
           {CATEGORIES.map((category, idx) => {
             const count = counts[category.slug];
             return (
@@ -50,17 +50,18 @@ export function CategoryShowcase() {
                         className="transition-transform duration-300 group-hover:scale-[1.03]"
                       />
                     </div>
-                    <h3 className="mt-3.5 font-sans text-[17px] font-bold text-[#0D2C1F] group-hover:text-[#227351] transition-colors">
+                    <h3 className="mt-3 font-sans text-[16.5px] font-bold text-[#0D2C1F] group-hover:text-[#227351] transition-colors">
                       {category.name}
                     </h3>
-                    <p className="mt-1 text-[13px] leading-[1.5] text-[#465D50] line-clamp-2">
+                    <p className="mt-1 text-[13px] leading-[1.48] text-[#465D50]">
                       {category.description}
                     </p>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-[#102B21]/8 pt-3">
+                  <div className="mt-3.5 flex items-center justify-between border-t border-[#102B21]/8 pt-2.5">
                     <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#536358]">
-                      {count.products} titles · {count.variants} editions
+                      {count.products} {count.products === 1 ? "title" : "titles"} ·{" "}
+                      {count.variants} {count.variants === 1 ? "edition" : "editions"}
                     </span>
                     <ArrowUpRight
                       className="h-4 w-4 text-[#227351] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

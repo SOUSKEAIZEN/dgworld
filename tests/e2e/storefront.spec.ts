@@ -43,6 +43,34 @@ test.describe("DG World comprehensive storefront journeys", () => {
     expect(imgChecks.total).toBeGreaterThan(8);
     expect(imgChecks.broken).toEqual([]);
 
+    // Singular/plural grammar check on category tile counts
+    const categoryText = await page.locator("#shop-by-category").innerText();
+    expect(categoryText).toMatch(/\b1\s+title\s+·\s+1\s+edition\b/i);
+    expect(categoryText).not.toMatch(/\b1\s+titles\b|\b1\s+editions\b/i);
+
+    // Compact responsive inter-section spacing rhythm
+    const viewportWidth = page.viewportSize()?.width ?? 1280;
+    const sectionGaps = await page.evaluate(() => {
+      const sections = Array.from(document.querySelectorAll("main > section"));
+      const gaps: number[] = [];
+      for (let i = 0; i < sections.length - 1; i++) {
+        const curr = sections[i];
+        const next = sections[i + 1];
+        if (!curr || !next) continue;
+        const a = getComputedStyle(curr);
+        const b = getComputedStyle(next);
+        gaps.push(
+          Math.round(parseFloat(a.paddingBottom) + parseFloat(b.paddingTop))
+        );
+      }
+      return gaps;
+    });
+    expect(sectionGaps.length).toBeGreaterThanOrEqual(7);
+    const maxGap = viewportWidth >= 1024 ? 96 : viewportWidth >= 768 ? 64 : 48;
+    for (const gap of sectionGaps) {
+      expect(gap).toBeLessThanOrEqual(maxGap);
+    }
+
     // No physical address or competitor contact info
     const bodyText = await page.locator("body").innerText();
     expect(bodyText).not.toMatch(/Lajpat Rai Market/i);

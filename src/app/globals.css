@@ -57,6 +57,11 @@
   /* Motion Curves */
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Centralized Responsive Spacing System (ensures clean 64-88px desktop / 48-64px tablet / 32-48px mobile inter-section rhythm) */
+  --section-block: clamp(18px, 3.3vw, 38px);
+  --section-header-gap: clamp(24px, 2.1vw, 28px);
+  --grid-gap: clamp(16px, 1.8vw, 22px);
 }
 
 @theme inline {
@@ -256,9 +261,9 @@ body {
 
 .section-heading {
   font-family: var(--font-serif);
-  font-size: clamp(30px, 3.6vw, 48px);
-  line-height: 1.08;
-  letter-spacing: -0.036em;
+  font-size: clamp(26px, 2.75vw, 38px);
+  line-height: 1.1;
+  letter-spacing: -0.032em;
   font-weight: 500;
 }
 
@@ -317,10 +322,48 @@ body {
   }
 }
 
-/* Subtle Footer Gradient + Below-the-fold Containment */
+/* Centralized Storefront Section Spacing, Subtle Continuity & Hairline Transitions */
+.dg-section {
+  position: relative;
+  padding-block: var(--section-block);
+}
+
+.dg-section-sage {
+  background: linear-gradient(
+    180deg,
+    rgba(221, 233, 223, 0) 0%,
+    rgba(221, 233, 223, 0.32) 18%,
+    rgba(221, 233, 223, 0.32) 82%,
+    rgba(221, 233, 223, 0) 100%
+  );
+}
+
+.dg-section-divider::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100% - 32px, 1248px);
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(16, 43, 33, 0) 0%,
+    rgba(16, 43, 33, 0.10) 20%,
+    rgba(16, 43, 33, 0.10) 80%,
+    rgba(16, 43, 33, 0) 100%
+  );
+}
+
+.dg-section-grid {
+  margin-top: var(--section-header-gap);
+  gap: var(--grid-gap);
+}
+
+/* Subtle Footer Gradient + Below-the-fold Layout/Style Containment */
 .below-fold-section {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 560px;
+  contain: layout style;
 }
 
 /* Inset Floating Evergreen Footer & Interactive Underline Links */

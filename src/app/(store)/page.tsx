@@ -51,6 +51,7 @@ export default function HomePage() {
         ctaHref="/category/office"
         ctaLabel="View all Office"
         products={officeCollection}
+        variant="sage"
       />
       <CategoryCollectionBand
         eyebrow="Infrastructure"
@@ -59,6 +60,7 @@ export default function HomePage() {
         ctaHref="/category/windows-server"
         ctaLabel="View all Server"
         products={serverCollection}
+        showDivider
       />
       <BuyingGuidanceSection />
       <FaqSection />

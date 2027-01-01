@@ -73,7 +73,7 @@ export function SiteFooter() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="mt-10 sm:mt-12 px-3 sm:px-6 lg:px-9 pb-4 sm:pb-6 lg:pb-7">
+    <footer className="mt-5 sm:mt-7 lg:mt-8 px-3 sm:px-6 lg:px-9 pb-4 sm:pb-6 lg:pb-7">
       <div className="mx-auto w-full max-w-[1360px]">
         <div className="footer-evergreen relative overflow-hidden rounded-[24px] sm:rounded-[28px] lg:rounded-[30px] text-[#FFF9EB] px-5 py-5 sm:px-8 sm:py-6 lg:px-11 lg:pt-6 lg:pb-4">
           {/* Subtle oversized engraved DG monogram watermark */}

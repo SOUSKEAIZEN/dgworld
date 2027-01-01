@@ -6,7 +6,7 @@ export const CATEGORIES: CategoryInfo[] = [
     name: "Windows",
     shortLabel: "Windows",
     description:
-      "Desktop and embedded operating systems across Windows 11, Windows 10, and IoT LTSC editions.",
+      "Windows 11, Windows 10 & IoT LTSC operating systems.",
     editorialIntro:
       "Choose between Retail Full Packaged Products, System Builder OEM packs, Digital licences, and long-term IoT editions verified from our product archive.",
     image: "/images/categories/windows.webp",
@@ -17,7 +17,7 @@ export const CATEGORIES: CategoryInfo[] = [
     name: "Microsoft Office",
     shortLabel: "Office",
     description:
-      "Perpetual productivity suites for Windows and macOS across Home & Business, Home & Student, and Professional Plus.",
+      "Perpetual Office suites for Windows and macOS.",
     editorialIntro:
       "Compare single-purchase Office suites across 2016, 2019, 2021, and 2024 releases with retail box, DVD pack, email-bound, online, and offline options.",
     image: "/images/categories/office.webp",
@@ -28,7 +28,7 @@ export const CATEGORIES: CategoryInfo[] = [
     name: "Microsoft 365",
     shortLabel: "Microsoft 365",
     description:
-      "Account-based productivity suite offering Word, Excel, PowerPoint, Outlook, OneNote, and OneDrive.",
+      "Word, Excel, PowerPoint & OneDrive by account.",
     editorialIntro:
       "Explore our Microsoft 365 Account listing tailored for multi-application productivity workflows.",
     image: "/images/categories/microsoft-365.webp",
@@ -39,7 +39,7 @@ export const CATEGORIES: CategoryInfo[] = [
     name: "Windows Server",
     shortLabel: "Server",
     description:
-      "Standard and Datacenter server editions across 2016, 2019, 2022, and 2025 infrastructure releases.",
+      "Standard & Datacenter server software (2016–2025).",
     editorialIntro:
       "Select Standard or Datacenter licensing in OEM System Builder DVD packs or Digital delivery formats based on your server environment.",
     image: "/images/categories/windows-server.webp",
@@ -50,7 +50,7 @@ export const CATEGORIES: CategoryInfo[] = [
     name: "Visio & Project",
     shortLabel: "Visio & Project",
     description:
-      "Diagramming and project planning tools represented in the supplied 2021 Professional collection.",
+      "Professional 2021 diagramming and scheduling tools.",
     editorialIntro:
       "Dedicated technical diagramming and scheduling software pairing Visio Professional 2021 and Project Professional 2021 for Windows.",
     image: "/images/categories/visio-project.webp",

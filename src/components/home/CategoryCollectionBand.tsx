@@ -11,6 +11,8 @@ interface CategoryCollectionBandProps {
   ctaHref: string;
   ctaLabel: string;
   products: Product[];
+  variant?: "cream" | "sage";
+  showDivider?: boolean;
 }
 
 export function CategoryCollectionBand({
@@ -20,26 +22,32 @@ export function CategoryCollectionBand({
   ctaHref,
   ctaLabel,
   products,
+  variant = "cream",
+  showDivider = false,
 }: CategoryCollectionBandProps) {
   if (products.length === 0) return null;
 
   return (
-    <section className="below-fold-section py-12 sm:py-16 lg:py-20">
+    <section
+      className={`below-fold-section dg-section ${
+        variant === "sage" ? "dg-section-sage" : ""
+      } ${showDivider ? "dg-section-divider" : ""}`}
+    >
       <div className="dg-container">
         <RevealSection>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-[620px]">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-[740px]">
               <span className="mono-eyebrow">{eyebrow}</span>
-              <h2 className="section-heading mt-1.5 text-[#0D2C1F]">
+              <h2 className="section-heading mt-1 text-[#0D2C1F]">
                 {title}
               </h2>
-              <p className="mt-2 text-[15.5px] leading-[1.6] text-[#465D50]">
+              <p className="mt-2 text-[15px] leading-[1.58] text-[#465D50]">
                 {description}
               </p>
             </div>
             <Link
               href={ctaHref}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#102B21]/14 bg-[#FFFCF5] px-5 py-2.5 text-[14px] font-semibold text-[#0D2C1F] hover:border-[#227351] transition-colors"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#102B21]/14 bg-[#FFFDF6] px-4 py-2 text-[13.5px] font-semibold text-[#0D2C1F] hover:border-[#227351] transition-colors self-start sm:self-end"
             >
               {ctaLabel}
               <ArrowUpRight className="h-4 w-4 text-[#227351]" aria-hidden="true" />
@@ -47,7 +55,7 @@ export function CategoryCollectionBand({
           </div>
         </RevealSection>
 
-        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="dg-section-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
           {products.map((product, idx) => (
             <StaggerItem key={product.id} index={idx}>
               <ProductCard product={product} />

@@ -11,7 +11,7 @@ export default function StoreLayout({
       <SiteHeader />
       <main
         id="main-content"
-        className="flex-1 min-h-dvh pt-[78px] sm:pt-[92px]"
+        className="flex-1 pt-[74px] sm:pt-[86px]"
       >
         {children}
       </main>

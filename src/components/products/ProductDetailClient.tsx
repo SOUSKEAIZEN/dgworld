@@ -658,7 +658,7 @@ export function ProductDetailClient({
 
       {/* Related Products */}
       {relatedProducts.length > 0 && (
-        <section className="mt-16">
+        <section className="mt-10 sm:mt-12">
           <div className="flex items-end justify-between gap-4">
             <div>
               <span className="mono-eyebrow">Related editions</span>
